@@ -54,7 +54,7 @@ module.exports = {
     templateLang: process.env.WA_TEMPLATE_LANG || 'en',
   },
   otp: {
-    length: Number(process.env.OTP_LENGTH) || 4,
+    length: Number(process.env.OTP_LENGTH) || 6,
     expiryMinutes: Number(process.env.OTP_EXPIRY_MINUTES) || 5,
     maxAttempts: Number(process.env.OTP_MAX_ATTEMPTS) || 5,
     resendCooldownSeconds: Number(process.env.OTP_RESEND_COOLDOWN_SECONDS) || 60,

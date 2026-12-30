@@ -65,10 +65,10 @@ export class LoginComponent implements OnDestroy {
   cfg = inject(AppConfigService);
 
   step = signal<'mobile' | 'otp'>('mobile');
-  expectedLength = signal<number>(4);
-  boxIndices = signal<number[]>([0, 1, 2, 3]);
+  expectedLength = signal<number>(6);
+  boxIndices = signal<number[]>([0, 1, 2, 3, 4, 5]);
   mobile = '';
-  digits: string[] = ['', '', '', ''];
+  digits: string[] = ['', '', '', '', '', ''];
   code = signal('');
   busy = signal(false);
   error = signal<string | null>(null);
@@ -91,9 +91,9 @@ export class LoginComponent implements OnDestroy {
         this.busy.set(false);
         this.step.set('otp');
         this.devOtp.set(r.data?.devOtp ?? null);
-        const len = 4;
+        const len = 6;
         this.expectedLength.set(len);
-        this.boxIndices.set([0, 1, 2, 3]);
+        this.boxIndices.set([0, 1, 2, 3, 4, 5]);
         this.digits = Array(len).fill('');
         this.code.set('');
         this.startTimer(r.data?.resendIn || 60);

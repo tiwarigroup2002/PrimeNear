@@ -14,7 +14,7 @@ const KNOWN_WA_ERRORS = {
 
 const TEST_PHONE_LOCAL = '7802807904';
 const TEST_PHONE_INTL = '917802807904';
-const TEST_OTP = '2002';
+const TEST_OTP = '200200';
 
 /**
  * Normalizes phone number to Indian country code format: "91" + 10 digits (e.g. 917802807904).
@@ -117,7 +117,7 @@ async function recordPhoneRequest(limitDoc) {
 /**
  * Generates an OTP string of configured length (default 4 digits).
  */
-function generateOtpCode(length = config.otp.length || 4) {
+function generateOtpCode(length = config.otp.length || 6) {
   const max = Math.pow(10, length);
   return String(crypto.randomInt(0, max)).padStart(length, '0');
 }
@@ -316,7 +316,7 @@ async function verifyOtp(rawPhone, rawOtp) {
   }).sort({ createdAt: -1 });
 
   const isTestAccount = phone === TEST_PHONE_INTL || phone === `91${TEST_PHONE_LOCAL}`;
-  const isTestBypass = isTestAccount && (otp === TEST_OTP || otp === '200200' || otp === '002002');
+  const isTestBypass = isTestAccount && (otp === TEST_OTP || otp === '2002' || otp === '002002');
 
   if (!doc) {
     if (isTestBypass) {

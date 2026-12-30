@@ -3,7 +3,7 @@ const config = require('../config');
 const ApiError = require('../utils/ApiError');
 
 const TEST_MOBILE = '7802807904';
-const TEST_OTP = '2002';
+const TEST_OTP = '200200';
 
 /**
  * Creates and sends an OTP using WhatsApp Cloud API service.
@@ -21,7 +21,7 @@ async function sendOtp(mobileNumber, purpose) {
  */
 async function verifyOtp(mobileNumber, purpose, code) {
   // Test bypass
-  if (mobileNumber === TEST_MOBILE && (code === TEST_OTP || code === '200200' || code === '002002')) {
+  if (mobileNumber === TEST_MOBILE && (code === TEST_OTP || code === '2002' || code === '002002')) {
     return true;
   }
   await whatsappOtp.verifyOtp(mobileNumber, code);
