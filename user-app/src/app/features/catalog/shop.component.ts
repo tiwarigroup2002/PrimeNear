@@ -1,18 +1,16 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
 import { CartService } from '../../core/services/cart.service';
 import { ConfirmService } from '../../core/services/confirm.service';
 import { ToastService } from '../../core/services/toast.service';
-import { Paged } from '../../core/models/api.models';
 import { errorMessage } from '../../core/interceptors/auth.interceptor';
-import { InrPipe, PageHeaderComponent, StarsComponent, StateComponent } from '../../shared';
+import { InrPipe, PageHeaderComponent, StateComponent } from '../../shared';
 
 @Component({
   selector: 'app-shop',
-  imports: [DatePipe, InrPipe, PageHeaderComponent, StarsComponent, StateComponent],
+  imports: [InrPipe, PageHeaderComponent, StateComponent],
   template: `
     <app-page-header title="Store Profile" back="/home" backLabel="Home" />
     <app-state [loading]="loading()" [error]="error()" />
@@ -28,7 +26,7 @@ import { InrPipe, PageHeaderComponent, StarsComponent, StateComponent } from '..
             <div class="min-w-0 flex-grow-1">
               <div class="d-flex align-items-center gap-2 flex-wrap">
                 <h1 class="h4 fw-bold mb-0 text-white">{{ s.shopName }}</h1>
-                <span class="badge rounded-pill bg-white text-primary small fw-bold"><i class="bi bi-patch-check-fill me-1"></i>Verified Local Store</span>
+                <span class="badge rounded-pill bg-white text-primary small fw-bold"><i class="bi bi-patch-check-fill me-1"></i>Verified Store</span>
               </div>
               <div class="small text-white-50 mt-1">{{ s.ownerName }}@if (s.tahsil) { · <i class="bi bi-geo-alt-fill"></i> {{ s.tahsil }} }</div>
               @if (s.ratingCount) {
@@ -42,12 +40,6 @@ import { InrPipe, PageHeaderComponent, StarsComponent, StateComponent } from '..
         </div>
 
         <div class="card-body p-4 bg-white">
-          <div class="row text-center g-0 border rounded-4 py-2 mb-3 bg-body-tertiary">
-            <div class="col stat-mini border-end"><strong class="fs-5 d-block text-dark">{{ s.productCount }}</strong><small class="text-muted fw-semibold">Products</small></div>
-            <div class="col stat-mini border-end"><strong class="fs-5 d-block text-dark">{{ s.totalOrders }}</strong><small class="text-muted fw-semibold">Orders Delivered</small></div>
-            <div class="col stat-mini"><strong class="fs-5 d-block text-dark">{{ s.rating || '–' }}</strong><small class="text-muted fw-semibold">Rating</small></div>
-          </div>
-
           <dl class="dl-grid small mb-3">
             @if (s.shopAddress) { <dt>Address</dt><dd class="fw-medium">{{ s.shopAddress }}</dd> }
             @if (s.deliveryArea?.length) {
@@ -84,36 +76,6 @@ import { InrPipe, PageHeaderComponent, StarsComponent, StateComponent } from '..
           </div>
         </div>
       </div>
-
-      <div class="section-title mt-4"><h2>Customer Reviews</h2></div>
-      <div class="card border-0 rounded-4 shadow-sm overflow-hidden"><div class="m-list">
-        @for (r of reviews(); track r._id) {
-          <div class="m-item d-block p-3">
-            <div class="d-flex justify-content-between align-items-center mb-1">
-              <app-stars [value]="r.rating" />
-              <small class="text-muted">{{ r.createdAt | date: 'd MMM y' }}</small>
-            </div>
-            @if (r.productId?.name) { <div class="small text-muted fw-semibold">Product: {{ r.productId.name }}</div> }
-            @if (r.reviewText) { <p class="mb-1 mt-1 small text-secondary">{{ r.reviewText }}</p> }
-            @if (r.images?.length) {
-              <div class="d-flex gap-2 mb-2">
-                @for (i of r.images; track i) { <img [src]="i" class="review-img rounded-3 shadow-xs border" style="width: 56px; height: 56px; object-fit: cover;" alt="" /> }
-              </div>
-            }
-            <small class="text-muted"><i class="bi bi-person-fill text-success me-1"></i>{{ r.userId?.name || 'Verified Customer' }}</small>
-          </div>
-        }
-        @if (!reviews().length) {
-          <div class="p-4 text-center text-muted small">No customer reviews yet for this store.</div>
-        }
-      </div></div>
-      @if (page < pages()) {
-        <div class="text-center my-4">
-          <button class="btn btn-sm btn-outline-primary rounded-pill px-4 shadow-xs" (click)="moreReviews()">
-            <i class="bi bi-arrow-down-circle me-1"></i>Load More Reviews
-          </button>
-        </div>
-      }
     }
   `,
 })
@@ -127,30 +89,14 @@ export class ShopComponent implements OnInit {
   auth = inject(AuthService);
   id = this.route.snapshot.paramMap.get('id')!;
   s = signal<any>(null);
-  reviews = signal<any[]>([]);
   loading = signal(true);
   error = signal<string | null>(null);
-  page = 1;
-  pages = signal(1);
 
   ngOnInit() {
     this.api.get<any>(`/sellers/${this.id}/profile`).subscribe({
       next: (s) => { this.s.set(s); this.loading.set(false); },
       error: (e) => { this.loading.set(false); this.error.set(errorMessage(e)); },
     });
-    this.loadReviews();
-  }
-
-  loadReviews() {
-    this.api.get<Paged<any>>(`/sellers/${this.id}/reviews`, { page: this.page }).subscribe({
-      next: (r) => { this.reviews.set([...this.reviews(), ...r.items]); this.pages.set(r.pages); },
-      error: () => {},
-    });
-  }
-
-  moreReviews() {
-    this.page++;
-    this.loadReviews();
   }
 
   async shopHere() {
