@@ -39,7 +39,12 @@ export class ShellComponent implements OnInit {
     this.cart.load().subscribe({ error: () => {} });
     this.loadUnread();
     const t = setInterval(() => this.loadUnread(), 60000);
-    this.destroyRef.onDestroy(() => clearInterval(t));
+    const onNotifUpdate = () => this.loadUnread();
+    window.addEventListener('pn:notifications-updated', onNotifUpdate);
+    this.destroyRef.onDestroy(() => {
+      clearInterval(t);
+      window.removeEventListener('pn:notifications-updated', onNotifUpdate);
+    });
     this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe(() => {
       this.shopsOpen.set(false);
       this.ordersOpen.set(false);
