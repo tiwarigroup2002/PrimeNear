@@ -11,24 +11,47 @@ import { PageHeaderComponent } from '../../shared';
   selector: 'app-settings',
   imports: [FormsModule, PageHeaderComponent],
   template: `
-    <app-page-header title="Settings" back="/account" backLabel="Account" />
-    <div style="max-width:560px">
-      <div class="card mb-3"><div class="card-body">
-        <h2 class="h6 fw-semibold">Appearance</h2>
-        <div class="d-flex gap-2">
-          <button class="option-card" [class.active]="theme.theme() === 'light'" (click)="setTheme('light')"><i class="bi bi-sun big"></i><span>Light</span></button>
-          <button class="option-card" [class.active]="theme.theme() === 'dark'" (click)="setTheme('dark')"><i class="bi bi-moon-stars big"></i><span>Dark</span></button>
+    <app-page-header title="Settings" icon="bi-gear-fill" subtitle="Customize your app appearance & notification channels" back="/account" backLabel="Account" />
+    <div style="max-width:600px">
+      <div class="card border-0 rounded-4 shadow-sm mb-3"><div class="card-body p-4">
+        <h2 class="h6 fw-bold mb-3">Appearance</h2>
+        <div class="row g-2">
+          <div class="col-6">
+            <button type="button" class="option-card align-items-center" [class.active]="theme.theme() === 'light'" (click)="setTheme('light')">
+              <div class="option-icon-box bg-warning-subtle text-warning"><i class="bi bi-sun-fill fs-5"></i></div>
+              <div class="flex-grow-1 min-w-0">
+                <div class="fw-bold">Light</div>
+                <small class="text-muted">Crisp daylight view</small>
+              </div>
+              @if (theme.theme() === 'light') { <i class="bi bi-check-circle-fill text-primary fs-5"></i> }
+            </button>
+          </div>
+          <div class="col-6">
+            <button type="button" class="option-card align-items-center" [class.active]="theme.theme() === 'dark'" (click)="setTheme('dark')">
+              <div class="option-icon-box bg-primary-subtle text-primary"><i class="bi bi-moon-stars-fill fs-5"></i></div>
+              <div class="flex-grow-1 min-w-0">
+                <div class="fw-bold">Dark</div>
+                <small class="text-muted">Easy on the eyes</small>
+              </div>
+              @if (theme.theme() === 'dark') { <i class="bi bi-check-circle-fill text-primary fs-5"></i> }
+            </button>
+          </div>
         </div>
       </div></div>
-      <div class="card"><div class="card-body">
-        <h2 class="h6 fw-semibold">Notifications</h2>
+      <div class="card border-0 rounded-4 shadow-sm"><div class="card-body p-4">
+        <h2 class="h6 fw-bold mb-3">Notifications</h2>
         @for (n of channels; track n.k) {
-          <div class="form-check form-switch d-flex justify-content-between ps-0 py-2 border-bottom">
-            <label class="form-check-label" [for]="n.k"><i class="bi {{ n.i }} me-2 text-primary"></i>{{ n.l }}</label>
+          <div class="form-check form-switch d-flex justify-content-between align-items-center ps-0 py-3 border-bottom">
+            <label class="form-check-label d-flex align-items-center gap-2 fw-medium" [for]="n.k">
+              <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-primary-subtle text-primary" style="width: 34px; height: 34px;">
+                <i class="bi {{ n.i }}"></i>
+              </span>
+              <span>{{ n.l }}</span>
+            </label>
             <input class="form-check-input ms-0" type="checkbox" role="switch" [id]="n.k" [(ngModel)]="p[n.k]" (ngModelChange)="save()" />
           </div>
         }
-        <small class="text-muted d-block mt-2">Order updates are always shown inside the app.</small>
+        <small class="text-muted d-block mt-3"><i class="bi bi-info-circle me-1"></i>Order updates are always shown inside the app.</small>
       </div></div>
     </div>
   `,
