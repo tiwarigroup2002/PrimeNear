@@ -12,7 +12,8 @@ import { InrPipe, PageHeaderComponent, StateComponent } from '../../shared';
   selector: 'app-shop',
   imports: [InrPipe, PageHeaderComponent, StateComponent],
   template: `
-    <app-page-header title="Store Profile" back="/home" backLabel="Home" />
+    <div class="page-shell-sm">
+      <app-page-header title="Store Profile" back="/home" backLabel="Home" />
     <app-state [loading]="loading()" [error]="error()" />
     @if (s(); as s) {
       <div class="card mb-4 border-0 rounded-4 shadow-sm overflow-hidden">
@@ -33,7 +34,7 @@ import { InrPipe, PageHeaderComponent, StateComponent } from '../../shared';
           </div>
         </div>
 
-        <div class="card-body p-4 bg-white">
+        <div class="card-body p-4">
           <dl class="dl-grid small mb-3">
             @if (s.shopAddress) { <dt>Address</dt><dd class="fw-medium">{{ s.shopAddress }}</dd> }
             @if (s.deliveryArea?.length) {
@@ -71,6 +72,7 @@ import { InrPipe, PageHeaderComponent, StateComponent } from '../../shared';
         </div>
       </div>
     }
+    </div>
   `,
 })
 export class ShopComponent implements OnInit {

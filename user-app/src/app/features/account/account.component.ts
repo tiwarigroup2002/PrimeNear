@@ -10,6 +10,7 @@ import { InrPipe } from '../../shared';
   selector: 'app-account',
   imports: [RouterLink, InrPipe],
   template: `
+    <div class="page-shell">
     <!-- Profile Card with ambient gradient -->
     <div class="card mb-3 border-0 rounded-4 shadow-sm overflow-hidden">
       <div class="p-4" style="background: var(--pn-gradient-hero); color: #fff; position: relative;">
@@ -144,6 +145,7 @@ import { InrPipe } from '../../shared';
     </div>
     <div class="text-center py-2 text-muted small">
       <i class="bi bi-shield-check text-success me-1"></i>{{ cfg.config().platformName }} · Shop trusted neighbourhood stores
+    </div>
     </div>
   `,
 })

@@ -11,8 +11,8 @@ import { PageHeaderComponent } from '../../shared';
   selector: 'app-settings',
   imports: [FormsModule, PageHeaderComponent],
   template: `
-    <app-page-header title="Settings" icon="bi-gear-fill" subtitle="Customize your app appearance & notification channels" back="/account" backLabel="Account" />
-    <div style="max-width:600px">
+    <div class="page-shell-sm">
+      <app-page-header title="Settings" icon="bi-gear-fill" subtitle="Customize your app appearance & notification channels" back="/account" backLabel="Account" />
       <div class="card border-0 rounded-4 shadow-sm mb-3"><div class="card-body p-4">
         <h2 class="h6 fw-bold mb-3">Appearance</h2>
         <div class="row g-2">

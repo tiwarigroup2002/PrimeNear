@@ -10,8 +10,9 @@ import { InrPipe, PageHeaderComponent, StateComponent } from '../../shared';
   selector: 'app-wishlist',
   imports: [RouterLink, InrPipe, PageHeaderComponent, StateComponent],
   template: `
-    <app-page-header title="My Wishlist" icon="bi-heart-fill" [subtitle]="items().length ? items().length + ' item(s) saved for later' : ''" />
-    <app-state [loading]="loading()" [error]="error()" [empty]="!loading() && !error() && !items().length" icon="bi-heart" emptyText="Your wishlist is empty. Tap the ♡ on any item to save it here!" />
+    <div class="page-shell">
+      <app-page-header title="My Wishlist" icon="bi-heart-fill" [subtitle]="items().length ? items().length + ' item(s) saved for later' : ''" />
+      <app-state [loading]="loading()" [error]="error()" [empty]="!loading() && !error() && !items().length" icon="bi-heart" emptyText="Your wishlist is empty. Tap the ♡ on any item to save it here!" />
     @if (items().length) {
       <div class="card border-0 rounded-4 shadow-sm overflow-hidden"><div class="m-list">
         @for (w of items(); track w.product._id) {
@@ -27,7 +28,7 @@ import { InrPipe, PageHeaderComponent, StateComponent } from '../../shared';
               <a [routerLink]="['/product', w.product._id]" class="text-body text-decoration-none fw-bold line-clamp-2">{{ w.product.name }}</a>
               <div class="small text-muted text-truncate mt-1"><i class="bi bi-shop me-1 text-primary"></i>{{ w.shopName }}</div>
               <div class="mt-1">
-                <strong class="fs-6 text-dark">{{ w.product.finalPrice | inr: 0 }}</strong>
+                <strong class="fs-6">{{ w.product.finalPrice | inr: 0 }}</strong>
                 @if (w.priceDrop) { <span class="badge bg-success-subtle text-success-emphasis rounded-pill ms-2"><i class="bi bi-arrow-down"></i> {{ w.priceDrop | inr: 0 }} price drop</span> }
               </div>
               @if (!w.product.inStock) { <small class="text-danger fw-semibold d-block mt-1">Currently Out of stock</small> }
@@ -44,6 +45,7 @@ import { InrPipe, PageHeaderComponent, StateComponent } from '../../shared';
         }
       </div></div>
     }
+    </div>
   `,
 })
 export class WishlistComponent implements OnInit {

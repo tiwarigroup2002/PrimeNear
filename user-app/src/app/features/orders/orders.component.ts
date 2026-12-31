@@ -10,7 +10,8 @@ import { InrPipe, PageHeaderComponent, StateComponent, StatusBadgeComponent } fr
   selector: 'app-orders',
   imports: [RouterLink, DatePipe, InrPipe, PageHeaderComponent, StateComponent, StatusBadgeComponent],
   template: `
-    <app-page-header title="My Orders" icon="bi-bag-check-fill" subtitle="Track and manage your hyperlocal orders" />
+    <div class="page-shell">
+      <app-page-header title="My Orders" icon="bi-bag-check-fill" subtitle="Track and manage your hyperlocal orders" />
 
     <div class="chip-row mb-3">
       @for (t of tabs; track t.v) {
@@ -112,6 +113,7 @@ import { InrPipe, PageHeaderComponent, StateComponent, StatusBadgeComponent } fr
         </button>
       </div>
     }
+    </div>
   `,
 })
 export class OrdersComponent implements OnInit {

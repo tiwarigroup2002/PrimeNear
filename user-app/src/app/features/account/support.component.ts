@@ -14,22 +14,23 @@ import { PageHeaderComponent, PaginationComponent, SheetComponent, StateComponen
   selector: 'app-support',
   imports: [DatePipe, FormsModule, RouterLink, PageHeaderComponent, PaginationComponent, StateComponent, StatusBadgeComponent, SheetComponent],
   template: `
-    <app-page-header title="Help & support" icon="bi-life-preserver">
-      <button class="btn btn-sm btn-primary" (click)="openNew()"><i class="bi bi-plus-lg me-1"></i>New ticket</button>
-    </app-page-header>
-    <div class="card mb-3"><div class="card-body small">
-      <div class="fw-semibold mb-1">Contact {{ cfg.config().platformName }}</div>
-      @if (cfg.config().supportPhone) { <a class="btn btn-sm btn-outline-secondary me-2" [href]="'tel:' + cfg.config().supportPhone"><i class="bi bi-telephone me-1"></i>{{ cfg.config().supportPhone }}</a>
-        <a class="btn btn-sm btn-outline-success me-2" [href]="'https://wa.me/' + cfg.config().supportPhone" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-1"></i>WhatsApp</a> }
-      @if (cfg.config().supportEmail) { <a class="btn btn-sm btn-outline-secondary" [href]="'mailto:' + cfg.config().supportEmail"><i class="bi bi-envelope me-1"></i>Email</a> }
-      <details class="mt-3"><summary class="fw-semibold">FAQ</summary>
-        <p class="mt-2 mb-1"><b>Why can I see only some shops?</b> You can buy only from shops that added your mobile number. Ask your shopkeeper to add you.</p>
-        <p class="mb-1"><b>When will I get my refund?</b> Online payments are refunded to the same UPI / card / bank in 5–7 working days after cancellation or an approved return.</p>
-        <p class="mb-1"><b>Can I return an item?</b> Yes, within 7 days of delivery from the order page. The shop checks the request.</p>
-        <p class="mb-0"><b>How do I cancel?</b> Open the order and tap “Cancel order” before it is packed.</p>
-      </details>
-    </div></div>
-    <div class="card">
+    <div class="page-shell">
+      <app-page-header title="Help & support" icon="bi-life-preserver">
+        <button class="btn btn-sm btn-primary rounded-pill px-3" (click)="openNew()"><i class="bi bi-plus-lg me-1"></i>New ticket</button>
+      </app-page-header>
+      <div class="card border-0 rounded-4 shadow-sm mb-3"><div class="card-body p-3 p-sm-4 small">
+        <div class="fw-semibold mb-2">Contact {{ cfg.config().platformName }}</div>
+        @if (cfg.config().supportPhone) { <a class="btn btn-sm btn-outline-secondary rounded-pill me-2" [href]="'tel:' + cfg.config().supportPhone"><i class="bi bi-telephone me-1"></i>{{ cfg.config().supportPhone }}</a>
+          <a class="btn btn-sm btn-outline-success rounded-pill me-2" [href]="'https://wa.me/' + cfg.config().supportPhone" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-1"></i>WhatsApp</a> }
+        @if (cfg.config().supportEmail) { <a class="btn btn-sm btn-outline-secondary rounded-pill" [href]="'mailto:' + cfg.config().supportEmail"><i class="bi bi-envelope me-1"></i>Email</a> }
+        <details class="mt-3"><summary class="fw-semibold">FAQ</summary>
+          <p class="mt-2 mb-1"><b>Why can I see only some shops?</b> You can buy only from shops that added your mobile number. Ask your shopkeeper to add you.</p>
+          <p class="mb-1"><b>When will I get my refund?</b> Online payments are refunded to the same UPI / card / bank in 5–7 working days after cancellation or an approved return.</p>
+          <p class="mb-1"><b>Can I return an item?</b> Yes, within 7 days of delivery from the order page. The shop checks the request.</p>
+          <p class="mb-0"><b>How do I cancel?</b> Open the order and tap “Cancel order” before it is packed.</p>
+        </details>
+      </div></div>
+      <div class="card border-0 rounded-4 shadow-sm overflow-hidden">
       <div class="m-list">
         @for (t of list.items(); track t._id) {
           <a class="m-item" [routerLink]="['/support', t._id]">
@@ -40,6 +41,7 @@ import { PageHeaderComponent, PaginationComponent, SheetComponent, StateComponen
       </div>
       <app-state [loading]="list.loading()" [empty]="!list.loading() && !list.items().length" emptyText="No tickets. Need help? Create one." icon="bi-life-preserver" />
       <app-pagination [page]="list.page" [pages]="list.pages()" [total]="list.total()" [limit]="list.limit" (pageChange)="list.goTo($event)" (limitChange)="list.setLimit($event)" />
+    </div>
     </div>
 
     <app-sheet [open]="newOpen()" title="New support ticket" (closed)="newOpen.set(false)">

@@ -579,8 +579,30 @@
 }
 
 .app-main {
-  padding-top: 1.25rem;
-  padding-bottom: 2.5rem;
+  padding-top: 1.35rem;
+  padding-bottom: 2.75rem;
+}
+
+.page-shell {
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.page-shell-sm {
+  max-width: 660px;
+  margin: 0 auto;
+}
+
+.profile-cover {
+  height: 88px;
+  background: var(--pn-gradient-hero);
+  position: relative;
+}
+
+.profile-avatar-wrap {
+  margin-top: -48px;
+  position: relative;
+  z-index: 2;
 }
 
 @media (max-width: 991.98px) {

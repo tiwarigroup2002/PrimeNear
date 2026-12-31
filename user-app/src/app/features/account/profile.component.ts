@@ -10,29 +10,66 @@ import { PageHeaderComponent } from '../../shared';
   selector: 'app-profile',
   imports: [FormsModule, PageHeaderComponent],
   template: `
-    <app-page-header title="Edit profile" back="/account" backLabel="Account" />
-    <div class="card" style="max-width:560px"><div class="card-body">
-      <div class="text-center mb-3">
-        <label class="position-relative d-inline-block" style="cursor:pointer" aria-label="Change photo">
-          @if (auth.user()?.profileImage) { <img [src]="auth.user()!.profileImage" class="avatar" style="width:88px;height:88px" alt="" /> } @else { <span class="avatar avatar-initials" style="width:88px;height:88px">{{ initials() }}</span> }
-          <span class="position-absolute bottom-0 end-0 bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width:30px;height:30px">@if (uploading()) { <span class="spinner-border spinner-border-sm"></span> } @else { <i class="bi bi-camera"></i> }</span>
-          <input type="file" accept="image/*" hidden (change)="upload($event)" />
-        </label>
-      </div>
-      <form (ngSubmit)="save()">
-        <label class="form-label">Mobile number</label>
-        <input class="form-control mb-3" [value]="'+91 ' + auth.user()?.mobileNumber" disabled />
-        <label class="form-label required" for="nm">Full name</label>
-        <input id="nm" class="form-control mb-3" name="name" [(ngModel)]="m.name" maxlength="80" required />
-        <label class="form-label" for="em">Email (for invoices)</label>
-        <input id="em" class="form-control mb-3" type="email" name="email" [(ngModel)]="m.email" />
-        <div class="row g-2 mb-3">
-          <div class="col-6"><label class="form-label" for="dob">Date of birth</label><input id="dob" class="form-control" type="date" name="dob" [(ngModel)]="m.dateOfBirth" [max]="today" /></div>
-          <div class="col-6"><label class="form-label" for="gd">Gender</label><select id="gd" class="form-select" name="gender" [(ngModel)]="m.gender"><option value="">–</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+    <div class="page-shell-sm">
+      <app-page-header title="Edit profile" icon="bi-person-circle" subtitle="Manage your personal info and invoice contact details" back="/account" backLabel="Account" />
+      <div class="card border-0 rounded-4 shadow-sm overflow-hidden">
+        <div class="profile-cover"></div>
+        <div class="card-body px-4 pb-4 pt-0">
+          <div class="text-center profile-avatar-wrap mb-3">
+            <label class="position-relative d-inline-block" style="cursor:pointer" aria-label="Change photo">
+              @if (auth.user()?.profileImage) {
+                <img [src]="auth.user()!.profileImage" class="avatar rounded-circle shadow" style="width:94px;height:94px;border:4px solid var(--bs-body-bg);" alt="" />
+              } @else {
+                <span class="avatar avatar-initials rounded-circle shadow" style="width:94px;height:94px;font-size:1.75rem;border:4px solid var(--bs-body-bg);">{{ initials() }}</span>
+              }
+              <span class="position-absolute bottom-0 end-0 bg-primary text-white rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width:32px;height:32px;border:2px solid var(--bs-body-bg);">
+                @if (uploading()) { <span class="spinner-border spinner-border-sm"></span> } @else { <i class="bi bi-camera-fill small"></i> }
+              </span>
+              <input type="file" accept="image/*" hidden (change)="upload($event)" />
+            </label>
+            <div class="fw-bold fs-5 mt-2">{{ auth.user()?.name || 'Your Profile' }}</div>
+            <div class="small text-muted"><i class="bi bi-patch-check-fill text-success me-1"></i>Verified +91 {{ auth.user()?.mobileNumber }}</div>
+          </div>
+
+          <form (ngSubmit)="save()">
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label">Mobile number</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-body-tertiary border-end-0 text-muted"><i class="bi bi-shield-lock"></i></span>
+                  <input class="form-control border-start-0" [value]="'+91 ' + auth.user()?.mobileNumber" disabled />
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label required" for="nm">Full name</label>
+                <input id="nm" class="form-control" name="name" [(ngModel)]="m.name" maxlength="80" placeholder="Enter your full name" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="em">Email (for invoices)</label>
+                <input id="em" class="form-control" type="email" name="email" [(ngModel)]="m.email" placeholder="you@example.com" />
+              </div>
+              <div class="col-6">
+                <label class="form-label" for="dob">Date of birth</label>
+                <input id="dob" class="form-control" type="date" name="dob" [(ngModel)]="m.dateOfBirth" [max]="today" />
+              </div>
+              <div class="col-6">
+                <label class="form-label" for="gd">Gender</label>
+                <select id="gd" class="form-select" name="gender" [(ngModel)]="m.gender">
+                  <option value="">Select</option>
+                  <option>Male</option>
+                  <option>Female</option>
+                  <option>Other</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-primary rounded-pill py-2 w-100 mt-4 shadow-sm" [disabled]="busy()">
+              @if (busy()) { <span class="spinner-border spinner-border-sm me-2"></span> }
+              <i class="bi bi-check2-circle me-1"></i>Save changes
+            </button>
+          </form>
         </div>
-        <button class="btn btn-primary w-100" [disabled]="busy()">@if (busy()) { <span class="spinner-border spinner-border-sm me-2"></span> }Save changes</button>
-      </form>
-    </div></div>
+      </div>
+    </div>
   `,
 })
 export class ProfileComponent {
