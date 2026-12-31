@@ -147,7 +147,7 @@ export class OrdersComponent implements OnInit {
   itemHeadline(o: any) {
     const list = o.items || [];
     if (!list.length) return 'Order items';
-    const first = list[0]?.name || 'Item';
+    const first = list[0]?.productName || list[0]?.name || 'Item';
     return list.length === 1 ? first : `${first} & ${list.length - 1} more ${list.length - 1 === 1 ? 'item' : 'items'}`;
   }
 

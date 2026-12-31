@@ -1,15 +1,16 @@
 import { Component, effect, inject, signal, untracked } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
 import { Product } from '../../core/models/api.models';
 import { errorMessage } from '../../core/interceptors/auth.interceptor';
-import { ProductCardComponent, StateComponent } from '../../shared';
+import { InrPipe, ProductCardComponent, StateComponent, StatusBadgeComponent } from '../../shared';
 import { catIcon } from '../../shared/cat-icon';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, ProductCardComponent, StateComponent],
+  imports: [DatePipe, RouterLink, InrPipe, ProductCardComponent, StateComponent, StatusBadgeComponent],
   template: `
     <app-state [loading]="loading()" [error]="error()" loadingText="Opening shop..." />
     @if (data(); as d) {
@@ -21,7 +22,6 @@ import { catIcon } from '../../shared/cat-icon';
             <h1 class="h4 fw-bolder mb-1 text-truncate text-white" style="letter-spacing: -0.02em;">{{ d.seller.shopName }}</h1>
             <div class="d-flex flex-wrap gap-1">
               <span class="hero-chip"><i class="bi bi-patch-check-fill text-warning"></i> Verified Store</span>
-              @if (d.seller.ratingCount) { <span class="hero-chip"><i class="bi bi-star-fill text-warning"></i> {{ d.seller.rating }} ({{ d.seller.ratingCount }})</span> }
               @if (d.seller.tahsil) { <span class="hero-chip"><i class="bi bi-geo-alt"></i> {{ d.seller.tahsil }}</span> }
               @if (d.seller.delivery) { <span class="hero-chip"><i class="bi bi-truck"></i> {{ d.seller.freeDeliveryAbove ? 'Free delivery above ₹' + d.seller.freeDeliveryAbove : 'Fast Delivery' }}</span> }
               @else { <span class="hero-chip"><i class="bi bi-shop-window"></i> Store pickup</span> }
@@ -51,13 +51,36 @@ import { catIcon } from '../../shared/cat-icon';
         </div>
       }
 
-      <!-- Orders are one tap away (also the bag icon in the header) instead of a list on the home page -->
-      <a routerLink="/orders" class="orders-link mt-3">
-        <span class="orders-link-icon"><i class="bi bi-bag-check"></i></span>
-        <span class="flex-grow-1"><span class="fw-semibold d-block">My orders</span><small class="text-muted">Track orders and see your order history</small></span>
-        @if (d.recentOrders.length) { <span class="badge rounded-pill text-bg-light border">{{ d.recentOrders.length }}+</span> }
-        <i class="bi bi-chevron-right text-muted"></i>
-      </a>
+      @if (d.recentOrders.length) {
+        <div class="section-title"><h2>Recent orders</h2><a routerLink="/orders" class="small">View all</a></div>
+        <div class="card border-0 rounded-4 shadow-sm overflow-hidden mb-3">
+          <div class="m-list">
+            @for (o of d.recentOrders; track o._id) {
+              <a class="m-item py-2 px-3" [routerLink]="['/orders', o._id]">
+                @if (o.items?.[0]?.image) {
+                  <img [src]="o.items[0].image" class="recent-order-thumb border" alt="" />
+                } @else {
+                  <span class="recent-order-thumb border"><i class="bi bi-bag-check text-primary"></i></span>
+                }
+                <div class="flex-grow-1 min-w-0">
+                  <div class="fw-bold small text-dark text-truncate">{{ o.items?.[0]?.productName || ('Order #' + o.orderId) }}</div>
+                  <small class="text-muted d-block">#{{ o.orderId }} &middot; {{ o.createdAt | date: 'd MMM, h:mm a' }}</small>
+                </div>
+                <div class="text-end flex-shrink-0">
+                  <div class="fw-bold small text-dark mb-1">{{ o.finalAmount | inr }}</div>
+                  <app-status-badge [status]="o.orderStatus" />
+                </div>
+              </a>
+            }
+          </div>
+        </div>
+      } @else {
+        <a routerLink="/orders" class="orders-link mt-3">
+          <span class="orders-link-icon"><i class="bi bi-bag-check"></i></span>
+          <span class="flex-grow-1"><span class="fw-semibold d-block">My orders</span><small class="text-muted">Track orders and see your order history</small></span>
+          <i class="bi bi-chevron-right text-muted"></i>
+        </a>
+      }
 
       @if (d.featured.length) {
         <div class="section-title"><h2>Best sellers</h2><a routerLink="/search" [queryParams]="{ sortBy: 'popular' }" class="small">See all</a></div>

@@ -29,12 +29,6 @@ import { InrPipe, PageHeaderComponent, StateComponent } from '../../shared';
                 <span class="badge rounded-pill bg-white text-primary small fw-bold"><i class="bi bi-patch-check-fill me-1"></i>Verified Store</span>
               </div>
               <div class="small text-white-50 mt-1">{{ s.ownerName }}@if (s.tahsil) { · <i class="bi bi-geo-alt-fill"></i> {{ s.tahsil }} }</div>
-              @if (s.ratingCount) {
-                <div class="small mt-1 d-flex align-items-center gap-2">
-                  <span class="badge bg-warning text-dark fw-bold rounded-pill"><i class="bi bi-star-fill me-1"></i>{{ s.rating }}</span>
-                  <span class="text-white-50">({{ s.ratingCount }} reviews)</span>
-                </div>
-              }
             </div>
           </div>
         </div>

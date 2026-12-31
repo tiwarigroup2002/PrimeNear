@@ -15,9 +15,9 @@ import { InrPipe } from '../../shared';
       <div class="p-4" style="background: var(--pn-gradient-hero); color: #fff; position: relative;">
         <div class="d-flex align-items-center gap-3">
           @if (auth.user()?.profileImage) {
-            <img [src]="auth.user()!.profileImage" class="avatar shadow-sm" style="width: 64px; height: 64px; border: 3px solid rgba(255,255,255,0.9);" alt="" />
+            <img [src]="auth.user()!.profileImage" class="avatar rounded-circle shadow-sm" style="width: 64px; height: 64px; border: 3px solid rgba(255,255,255,0.9);" alt="" />
           } @else {
-            <span class="avatar avatar-initials shadow-sm" style="width: 64px; height: 64px; font-size: 1.4rem; border: 3px solid rgba(255,255,255,0.9); background: rgba(255,255,255,0.25); backdrop-filter: blur(8px);">{{ initials() }}</span>
+            <span class="avatar avatar-initials rounded-circle shadow-sm" style="width: 64px; height: 64px; font-size: 1.4rem; border: 3px solid rgba(255,255,255,0.9); background: rgba(255,255,255,0.25); backdrop-filter: blur(8px);">{{ initials() }}</span>
           }
           <div class="flex-grow-1 min-w-0">
             <h1 class="h5 fw-bold mb-1 text-truncate">{{ auth.user()?.name || 'Hello Shopper!' }}</h1>
@@ -52,7 +52,7 @@ import { InrPipe } from '../../shared';
     <!-- Quick Action Navigation Grid -->
     <div class="row g-2 mb-3">
       <div class="col-4">
-        <a routerLink="/orders" class="card p-3 text-center text-decoration-none text-dark border-0 rounded-4 shadow-xs h-100 d-flex flex-column align-items-center justify-content-center">
+        <a routerLink="/orders" class="card transition-card p-3 text-center text-decoration-none text-dark border-0 rounded-4 shadow-xs h-100 d-flex flex-column align-items-center justify-content-center">
           <div class="rounded-circle d-flex align-items-center justify-content-center mb-2" style="width: 44px; height: 44px; background: rgba(215, 15, 100, 0.1); color: var(--pn-primary);">
             <i class="bi bi-bag-check-fill fs-5"></i>
           </div>
@@ -60,7 +60,7 @@ import { InrPipe } from '../../shared';
         </a>
       </div>
       <div class="col-4">
-        <a routerLink="/wishlist" class="card p-3 text-center text-decoration-none text-dark border-0 rounded-4 shadow-xs h-100 d-flex flex-column align-items-center justify-content-center">
+        <a routerLink="/wishlist" class="card transition-card p-3 text-center text-decoration-none text-dark border-0 rounded-4 shadow-xs h-100 d-flex flex-column align-items-center justify-content-center">
           <div class="rounded-circle d-flex align-items-center justify-content-center mb-2" style="width: 44px; height: 44px; background: rgba(239, 68, 68, 0.1); color: #ef4444;">
             <i class="bi bi-heart-fill fs-5"></i>
           </div>
@@ -68,7 +68,7 @@ import { InrPipe } from '../../shared';
         </a>
       </div>
       <div class="col-4">
-        <a routerLink="/account/addresses" class="card p-3 text-center text-decoration-none text-dark border-0 rounded-4 shadow-xs h-100 d-flex flex-column align-items-center justify-content-center">
+        <a routerLink="/account/addresses" class="card transition-card p-3 text-center text-decoration-none text-dark border-0 rounded-4 shadow-xs h-100 d-flex flex-column align-items-center justify-content-center">
           <div class="rounded-circle d-flex align-items-center justify-content-center mb-2" style="width: 44px; height: 44px; background: rgba(16, 185, 129, 0.1); color: #10b981;">
             <i class="bi bi-geo-alt-fill fs-5"></i>
           </div>
@@ -76,7 +76,7 @@ import { InrPipe } from '../../shared';
         </a>
       </div>
       <div class="col-4">
-        <a routerLink="/invoices" class="card p-3 text-center text-decoration-none text-dark border-0 rounded-4 shadow-xs h-100 d-flex flex-column align-items-center justify-content-center">
+        <a routerLink="/invoices" class="card transition-card p-3 text-center text-decoration-none text-dark border-0 rounded-4 shadow-xs h-100 d-flex flex-column align-items-center justify-content-center">
           <div class="rounded-circle d-flex align-items-center justify-content-center mb-2" style="width: 44px; height: 44px; background: rgba(139, 92, 246, 0.1); color: #8b5cf6;">
             <i class="bi bi-receipt-cutoff fs-5"></i>
           </div>
@@ -84,7 +84,7 @@ import { InrPipe } from '../../shared';
         </a>
       </div>
       <div class="col-4">
-        <a routerLink="/notifications" class="card p-3 text-center text-decoration-none text-dark border-0 rounded-4 shadow-xs h-100 d-flex flex-column align-items-center justify-content-center">
+        <a routerLink="/notifications" class="card transition-card p-3 text-center text-decoration-none text-dark border-0 rounded-4 shadow-xs h-100 d-flex flex-column align-items-center justify-content-center">
           <div class="rounded-circle d-flex align-items-center justify-content-center mb-2" style="width: 44px; height: 44px; background: rgba(245, 158, 11, 0.1); color: #f59e0b;">
             <i class="bi bi-bell-fill fs-5"></i>
           </div>
@@ -92,7 +92,7 @@ import { InrPipe } from '../../shared';
         </a>
       </div>
       <div class="col-4">
-        <a routerLink="/support" class="card p-3 text-center text-decoration-none text-dark border-0 rounded-4 shadow-xs h-100 d-flex flex-column align-items-center justify-content-center">
+        <a routerLink="/support" class="card transition-card p-3 text-center text-decoration-none text-dark border-0 rounded-4 shadow-xs h-100 d-flex flex-column align-items-center justify-content-center">
           <div class="rounded-circle d-flex align-items-center justify-content-center mb-2" style="width: 44px; height: 44px; background: rgba(59, 130, 246, 0.1); color: #3b82f6;">
             <i class="bi bi-headset fs-5"></i>
           </div>
