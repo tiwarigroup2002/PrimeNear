@@ -6,8 +6,9 @@ const { Product, Category, SubCategory, Review, Seller, Wishlist, Cart, Order } 
 const { activeSeller, requireLinkedSeller, linkedSellers } = require('../../services/shop-access.service');
 const { describeServiceArea } = require('../../services/locations.service');
 const { shopOptions } = require('../../services/cart.service');
+const { resolveCategorySpec, normalizeAttributes } = require('../../config/categorySpecs');
 
-const PUBLIC_FIELDS = 'name isActive categoryId subCategoryId description images videos mrp sellingPrice gstRate gstAmount finalPrice stock rating ratingCount soldCount sellerId createdAt sku variants';
+const PUBLIC_FIELDS = 'name isActive categoryId subCategoryId description images videos mrp sellingPrice gstRate gstAmount finalPrice stock rating ratingCount soldCount sellerId createdAt sku variants attributes';
 const oid = (id) => new mongoose.Types.ObjectId(String(id));
 const visible = (sellerId) => ({ sellerId: oid(sellerId), isActive: true, isDeleted: false });
 
@@ -32,10 +33,13 @@ function decorate(products, wished) {
     const o = p.toJSON ? p.toJSON() : p;
     const variants = (o.variants || []).filter((v) => v.isActive).map(({ sku, ...v }) => ({ ...v, label: [v.color, v.size].filter(Boolean).join(' / ') }));
     const images = o.images?.length ? o.images : uniq(variants.flatMap((v) => v.images || [])).slice(0, 6);
+    const categorySpec = o.categoryId && typeof o.categoryId === 'object' ? resolveCategorySpec(o.categoryId) : undefined;
     return {
       ...o,
       images,
       variants,
+      attributes: normalizeAttributes(o.attributes),
+      ...(categorySpec ? { categorySpec } : {}),
       hasVariants: variants.length > 0,
       colors: uniq(variants.map((v) => v.color)),
       sizes: uniq(variants.map((v) => v.size)),
@@ -154,7 +158,7 @@ async function products(req, res) {
   if (q.inStock === 'true') filter.stock = { $gt: 0 };
   const sort = { price_asc: { finalPrice: 1 }, price_desc: { finalPrice: -1 }, popular: { soldCount: -1 }, rating: { rating: -1, ratingCount: -1 }, new: { createdAt: -1 } }[q.sortBy] || { stock: -1, soldCount: -1 };
   const [items, total, wished, range] = await Promise.all([
-    Product.find(filter).sort(sort).skip(p.skip).limit(p.limit).select(PUBLIC_FIELDS).populate('categoryId', 'name'),
+    Product.find(filter).sort(sort).skip(p.skip).limit(p.limit).select(PUBLIC_FIELDS).populate('categoryId', 'name specConfig'),
     Product.countDocuments(filter),
     wishIds(req.userId),
     Product.aggregate([{ $match: visible(seller._id) }, { $group: { _id: null, min: { $min: '$finalPrice' }, max: { $max: '$finalPrice' } } }]),
@@ -165,7 +169,7 @@ async function products(req, res) {
 /** GET /products/:productId - any product of a shop the user is linked to */
 async function product(req, res) {
   if (!mongoose.isValidObjectId(req.params.productId)) throw ApiError.notFound('Product not found');
-  const prod = await Product.findOne({ _id: req.params.productId, isDeleted: false }).select(PUBLIC_FIELDS).populate('categoryId', 'name').populate('subCategoryId', 'name');
+  const prod = await Product.findOne({ _id: req.params.productId, isDeleted: false }).select(PUBLIC_FIELDS).populate('categoryId', 'name specConfig').populate('subCategoryId', 'name');
   if (!prod) throw ApiError.notFound('Product not found');
   const { seller } = await requireLinkedSeller(req.userId, prod.sellerId);
   const [reviews, related, wished, cart, isActiveNow] = await Promise.all([

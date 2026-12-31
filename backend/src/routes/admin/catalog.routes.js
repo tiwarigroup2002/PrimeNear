@@ -11,6 +11,7 @@ const categoryFields = {
   description: Joi.string().allow('').max(500),
   sortOrder: Joi.number().integer().min(0),
   isActive: Joi.boolean(),
+  specConfig: Joi.alternatives().try(Joi.string().max(20000), Joi.object().unknown(true)),
 };
 const subFields = { name: Joi.string().trim().min(2).max(60), isActive: Joi.boolean() };
 

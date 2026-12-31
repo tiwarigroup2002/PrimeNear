@@ -47,7 +47,9 @@ export interface Ref {
 
 export interface District { _id: string; name: string; state?: string; isActive: boolean; tahsilCount?: number; sellerCount?: number; userCount?: number; }
 export interface Tahsil { _id: string; name: string; districtId: Ref | string; district?: string; pincodes?: string[]; isActive: boolean; sellerCount?: number; userCount?: number; }
-export interface Category { _id: string; name: string; icon?: string; description?: string; isActive: boolean; sortOrder?: number; subCategoryCount?: number; productCount?: number; }
+export interface SpecField { key: string; label: string; type: 'text' | 'select'; required: boolean; options?: string[]; placeholder?: string; }
+export interface CategorySpec { sizeRequired: boolean; sizeLabel: string; sizePresets: string[]; colorRequired: boolean; colorLabel: string; colorPresets: string[]; sizeGuideType?: 'footwear' | 'apparel' | null; fields: SpecField[]; }
+export interface Category { _id: string; name: string; icon?: string; description?: string; isActive: boolean; sortOrder?: number; subCategoryCount?: number; productCount?: number; specConfig?: Partial<CategorySpec>; resolvedSpec?: CategorySpec; }
 export interface SubCategory { _id: string; name: string; categoryId: Ref | string; icon?: string; isActive: boolean; productCount?: number; }
 
 export interface BankDetails { accountHolder?: string; accountNumber?: string; ifscCode?: string; bankName?: string; }

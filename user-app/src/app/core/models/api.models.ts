@@ -58,6 +58,26 @@ export interface Shop {
   cod?: boolean;
 }
 
+export interface SpecField {
+  key: string;
+  label: string;
+  type: 'text' | 'select';
+  required: boolean;
+  options?: string[];
+  placeholder?: string;
+}
+
+export interface CategorySpec {
+  sizeRequired: boolean;
+  sizeLabel: string;
+  sizePresets: string[];
+  colorRequired: boolean;
+  colorLabel: string;
+  colorPresets: string[];
+  sizeGuideType?: 'footwear' | 'apparel' | null;
+  fields: SpecField[];
+}
+
 export interface Product {
   _id: string;
   name: string;
@@ -86,6 +106,8 @@ export interface Product {
   colors?: string[];
   sizes?: string[];
   variants?: Variant[];
+  attributes?: Record<string, string>;
+  categorySpec?: CategorySpec;
   inCartByVariant?: Record<string, number>;
 }
 

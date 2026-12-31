@@ -8,11 +8,11 @@ import { ToastService } from '../../core/services/toast.service';
 import { ConfirmService } from '../../core/services/confirm.service';
 import { CartData, Product, Variant } from '../../core/models/api.models';
 import { errorMessage } from '../../core/interceptors/auth.interceptor';
-import { InrPipe, ProductCardComponent, StarsComponent, StateComponent } from '../../shared';
+import { InrPipe, ProductCardComponent, SheetComponent, StarsComponent, StateComponent } from '../../shared';
 
 @Component({
   selector: 'app-product',
-  imports: [RouterLink, DatePipe, InrPipe, ProductCardComponent, StarsComponent, StateComponent],
+  imports: [RouterLink, DatePipe, InrPipe, ProductCardComponent, SheetComponent, StarsComponent, StateComponent],
   template: `
     <app-state [loading]="loading()" [error]="error()" />
     @if (p(); as p) {
@@ -95,10 +95,12 @@ import { InrPipe, ProductCardComponent, StarsComponent, StateComponent } from '.
           @if (p.hasVariants) {
             @if (p.colors?.length) {
               <div class="mb-3">
-                <div class="small fw-semibold mb-2">Colour: <span class="fw-normal text-muted">{{ color() || 'Select an option' }}</span></div>
+                <div class="small fw-semibold mb-2">
+                  {{ colorLabel() }}: <span class="fw-bold" [class.text-primary]="!color()" [class.text-muted]="!!color()">{{ color() || ('Select ' + colorLabel().toLowerCase()) }}</span>
+                </div>
                 <div class="d-flex flex-wrap gap-2">
                   @for (c of p.colors; track c) {
-                    <button class="variant-chip" [class.active]="color() === c" [class.soldout]="!colorInStock(c)" (click)="pickColor(c)">
+                    <button type="button" class="variant-chip" [class.active]="color() === c" [class.soldout]="!colorInStock(c)" (click)="pickColor(c)">
                       @if (thumbFor(c); as t) { <img [src]="t" alt="" /> }{{ c }}
                     </button>
                   }
@@ -107,18 +109,32 @@ import { InrPipe, ProductCardComponent, StarsComponent, StateComponent } from '.
             }
             @if (p.sizes?.length) {
               <div class="mb-3">
-                <div class="small fw-semibold mb-2">Size: <span class="fw-normal text-muted">{{ size() || 'Select a size' }}</span></div>
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                  <div class="small fw-semibold">
+                    {{ sizeLabel() }}: <span class="fw-bold" [class.text-primary]="!size()" [class.text-muted]="!!size()">{{ size() || ('Select ' + sizeLabel().toLowerCase()) }}</span>
+                  </div>
+                  @if (sizeGuideType()) {
+                    <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold" (click)="sizeGuideOpen.set(true)">
+                      <i class="bi bi-rulers me-1"></i>Size Guide
+                    </button>
+                  }
+                </div>
                 <div class="d-flex flex-wrap gap-2">
                   @for (s of p.sizes; track s) {
-                    <button class="variant-chip size" [class.active]="size() === s" [class.soldout]="!sizeAvailable(s)" [disabled]="!sizeExists(s)" (click)="size.set(s)">{{ s }}</button>
+                    <button type="button" class="variant-chip size" [class.active]="size() === s" [class.soldout]="!sizeAvailable(s)" [disabled]="!sizeExists(s)" (click)="size.set(s)">{{ s }}</button>
                   }
                 </div>
               </div>
             }
+          } @else if (p.categorySpec?.sizeRequired) {
+            <div class="alert alert-warning py-2 small rounded-3 d-flex align-items-center gap-2">
+              <i class="bi bi-info-circle-fill"></i>
+              <span>{{ sizeLabel() }} options are not specified by the seller for this item yet.</span>
+            </div>
           }
 
           @if (!p.available) { <div class="alert alert-secondary py-2 small rounded-3"><i class="bi bi-info-circle me-1"></i>This product is currently not available.</div> }
-          @else if (p.hasVariants && !variant()) { <div class="alert alert-light border py-2 small fw-semibold text-muted rounded-3"><i class="bi bi-hand-index-thumb me-1"></i>Please choose {{ missingChoice() }} to check stock</div> }
+          @else if (p.hasVariants && !variant()) { <div class="alert alert-warning py-2 small fw-semibold rounded-3"><i class="bi bi-hand-index-thumb me-1"></i>Please select {{ missingChoice() }} to continue</div> }
           @else if (stock() <= 0) { <div class="alert alert-danger py-2 small rounded-3"><i class="bi bi-x-circle me-1"></i>Out of stock@if (variant()) { in {{ variant()!.label }} }</div> }
           @else if (stock() <= 5) { <div class="text-danger small fw-semibold mb-2"><i class="bi bi-exclamation-triangle-fill me-1"></i>Only {{ stock() }} left in stock – order soon!</div> }
           @else { <div class="text-success small fw-semibold mb-2"><i class="bi bi-check-circle-fill me-1"></i>In stock & ready to dispatch</div> }
@@ -140,6 +156,20 @@ import { InrPipe, ProductCardComponent, StarsComponent, StateComponent } from '.
                 <button class="btn btn-outline-primary flex-grow-1" (click)="add(false)" [disabled]="busy() || !canBuy()"><i class="bi bi-cart-plus me-1"></i>Add to cart</button>
               }
               <button class="btn btn-primary flex-grow-1" (click)="add(true)" [disabled]="busy() || !canBuy()"><i class="bi bi-lightning-charge-fill me-1"></i>Buy now</button>
+            </div>
+          }
+
+          @if (specRows().length) {
+            <div class="card p-3 border-0 bg-body-tertiary rounded-4 mt-3">
+              <h2 class="h6 fw-bold mb-2">Product Specifications</h2>
+              <div class="spec-grid">
+                @for (sp of specRows(); track sp.label) {
+                  <div class="spec-item">
+                    <div class="text-muted" style="font-size: 0.72rem;">{{ sp.label }}</div>
+                    <div class="fw-semibold text-dark small">{{ sp.value }}</div>
+                  </div>
+                }
+              </div>
             </div>
           }
 
@@ -191,6 +221,40 @@ import { InrPipe, ProductCardComponent, StarsComponent, StateComponent } from '.
         <div class="h-scroll">@for (r of related(); track r._id) { <app-product-card [product]="r" /> }</div>
       }
     }
+
+    <app-sheet [open]="sizeGuideOpen()" [title]="sizeGuideType() === 'footwear' ? 'Footwear Size Guide' : 'Apparel Size Guide'" (closed)="sizeGuideOpen.set(false)">
+      @if (sizeGuideType() === 'footwear') {
+        <div class="table-responsive">
+          <table class="table table-sm table-bordered text-center align-middle mb-2 small">
+            <thead class="table-light"><tr><th>UK / India</th><th>US</th><th>EU</th><th>Foot Length (cm)</th></tr></thead>
+            <tbody>
+              <tr><td><strong>6</strong></td><td>7</td><td>40</td><td>24.6 cm</td></tr>
+              <tr><td><strong>7</strong></td><td>8</td><td>41</td><td>25.4 cm</td></tr>
+              <tr><td><strong>8</strong></td><td>9</td><td>42</td><td>26.2 cm</td></tr>
+              <tr><td><strong>9</strong></td><td>10</td><td>43</td><td>27.1 cm</td></tr>
+              <tr><td><strong>10</strong></td><td>11</td><td>44</td><td>27.9 cm</td></tr>
+              <tr><td><strong>11</strong></td><td>12</td><td>45</td><td>28.8 cm</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small text-muted mb-0">Measure heel-to-toe while standing and pick the nearest matching UK / India size.</p>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-sm table-bordered text-center align-middle mb-2 small">
+            <thead class="table-light"><tr><th>Size</th><th>Chest (in)</th><th>Waist (in)</th><th>Length (in)</th></tr></thead>
+            <tbody>
+              <tr><td><strong>XS</strong></td><td>34 - 36</td><td>28 - 30</td><td>26</td></tr>
+              <tr><td><strong>S</strong></td><td>36 - 38</td><td>30 - 32</td><td>27</td></tr>
+              <tr><td><strong>M</strong></td><td>38 - 40</td><td>32 - 34</td><td>28</td></tr>
+              <tr><td><strong>L</strong></td><td>40 - 42</td><td>34 - 36</td><td>29</td></tr>
+              <tr><td><strong>XL</strong></td><td>42 - 44</td><td>36 - 38</td><td>30</td></tr>
+              <tr><td><strong>XXL</strong></td><td>44 - 46</td><td>38 - 40</td><td>31</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small text-muted mb-0">If you are between two sizes, choose one size up for a relaxed fit.</p>
+      }
+    </app-sheet>
   `,
 })
 export class ProductComponent implements OnInit {
@@ -216,8 +280,22 @@ export class ProductComponent implements OnInit {
   // ---- Colour / size choice ----
   color = signal('');
   size = signal('');
+  sizeGuideOpen = signal(false);
   /** Quantity in the cart: per variant for products with variants */
   private cartQty = signal<Record<string, number>>({});
+
+  colorLabel = computed(() => this.p()?.categorySpec?.colorLabel || 'Colour');
+  sizeLabel = computed(() => this.p()?.categorySpec?.sizeLabel || 'Size');
+  sizeGuideType = computed(() => this.p()?.categorySpec?.sizeGuideType || null);
+  specRows = computed(() => {
+    const p = this.p();
+    const attrs = p?.attributes || {};
+    const fields = p?.categorySpec?.fields || [];
+    const labelByKey = new Map(fields.map((f) => [f.key, f.label]));
+    return Object.entries(attrs)
+      .filter(([, v]) => String(v || '').trim().length > 0)
+      .map(([k, v]) => ({ label: labelByKey.get(k) || k, value: String(v) }));
+  });
 
   variant = computed<Variant | null>(() => {
     const p = this.p();
@@ -250,9 +328,9 @@ export class ProductComponent implements OnInit {
   missingChoice = computed(() => {
     const p = this.p();
     const parts = [];
-    if (p?.colors?.length && !this.color()) parts.push('a colour');
-    if (p?.sizes?.length && !this.size()) parts.push('a size');
-    return parts.join(' and ') || 'another option';
+    if (p?.colors?.length && !this.color()) parts.push(this.colorLabel().toLowerCase());
+    if (p?.sizes?.length && !this.size()) parts.push(this.sizeLabel().toLowerCase());
+    return parts.join(' and ') || 'an option';
   });
 
   ngOnInit() {
@@ -284,12 +362,18 @@ export class ProductComponent implements OnInit {
     });
   }
 
-  /** Starts on the first combination that is in stock. */
+  /** Starts with a single option preselected; prompts user explicitly when multiple sizes/options exist. */
   private preselect(p: Product) {
-    if (!p.hasVariants) return;
+    if (!p.hasVariants) {
+      this.color.set('');
+      this.size.set('');
+      return;
+    }
+    const cols = p.colors || [];
+    const szs = p.sizes || [];
     const first = p.variants!.find((v) => v.stock > 0) ?? p.variants![0];
-    this.color.set(first?.color || '');
-    this.size.set(first?.size || '');
+    this.color.set(cols.length === 1 ? cols[0] : (cols.length > 0 && szs.length > 1 ? (first?.color || '') : ''));
+    this.size.set(szs.length === 1 ? szs[0] : '');
   }
 
   pickColor(c: string) {

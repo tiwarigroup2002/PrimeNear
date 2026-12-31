@@ -8,8 +8,17 @@ const { notifySeller } = require('../../services/notification.service');
 const { fileUrl } = require('../../middleware/upload');
 const { round2 } = require('../../services/metrics');
 const { getSettings } = require('../../services/settings.service');
+const { resolveCategorySpec } = require('../../config/categorySpecs');
 
 const ciExact = (name) => new RegExp(`^${escapeRegex(name.trim())}$`, 'i');
+
+function parseSpecConfig(raw) {
+  if (raw === undefined) return undefined;
+  if (typeof raw === 'string') {
+    try { return JSON.parse(raw); } catch { throw ApiError.badRequest('Invalid category specConfig JSON'); }
+  }
+  return raw;
+}
 
 // ---------- Categories ----------
 
@@ -26,12 +35,13 @@ async function listCategories(req, res) {
   ]);
   const sub = Object.fromEntries(subCounts.map((s) => [String(s._id), s.count]));
   const prod = Object.fromEntries(productCounts.map((s) => [String(s._id), s.count]));
-  return ok(res, categories.map((c) => ({ ...c.toJSON(), subCategoryCount: sub[String(c._id)] || 0, productCount: prod[String(c._id)] || 0 })));
+  return ok(res, categories.map((c) => ({ ...c.toJSON(), resolvedSpec: resolveCategorySpec(c), subCategoryCount: sub[String(c._id)] || 0, productCount: prod[String(c._id)] || 0 })));
 }
 
 async function createCategory(req, res) {
   if (await Category.exists({ name: ciExact(req.body.name) })) throw ApiError.conflict('Category already exists');
   const body = { ...req.body };
+  if (body.specConfig !== undefined) body.specConfig = parseSpecConfig(body.specConfig);
   if (req.file) body.icon = fileUrl('categories', req.file.filename);
   const category = await Category.create(body);
   await audit(req, { action: 'Created', entityType: 'Category', entityId: category._id, newValue: category });
@@ -45,7 +55,9 @@ async function updateCategory(req, res) {
     throw ApiError.conflict('Category already exists');
   }
   const before = category.toJSON();
-  Object.assign(category, req.body);
+  const body = { ...req.body };
+  if (body.specConfig !== undefined) body.specConfig = parseSpecConfig(body.specConfig);
+  Object.assign(category, body);
   if (req.file) category.icon = fileUrl('categories', req.file.filename);
   await category.save();
   await audit(req, { action: 'Updated', entityType: 'Category', entityId: category._id, oldValue: before, newValue: category });
@@ -145,7 +157,7 @@ async function listProducts(req, res) {
 async function getProduct(req, res) {
   const product = await Product.findById(req.params.productId)
     .populate('sellerId', 'shopName ownerName mobileNumber')
-    .populate('categoryId', 'name')
+    .populate('categoryId', 'name specConfig')
     .populate('subCategoryId', 'name');
   if (!product) throw ApiError.notFound('Product not found');
   const [sales, reviews] = await Promise.all([

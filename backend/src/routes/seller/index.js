@@ -99,6 +99,8 @@ const productFields = {
   keepVideos: Joi.string(),
   // JSON array of colour / size combinations (see products.controller applyVariants)
   variants: Joi.string().max(200000),
+  // JSON object of category-specific product specifications
+  attributes: Joi.alternatives().try(Joi.string().max(20000), Joi.object().unknown(true)),
 };
 // multipart sends '' for empty numbers; turn those into "not set"
 const clean = (req, _res, next) => {

@@ -68,35 +68,80 @@
         </div>
       </div>
 
+      @if (f.categoryId && catSpec().fields.length) {
+        <div class="card mb-3">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <span class="card-title">Product Specifications</span>
+            <span class="small text-muted">Category details</span>
+          </div>
+          <div class="card-body">
+            <div class="row g-3">
+              @for (fld of catSpec().fields; track fld.key) {
+                <div class="col-md-6">
+                  <label class="form-label" [class.required]="fld.required">{{ fld.label }}</label>
+                  @if (fld.type === 'select' && fld.options?.length) {
+                    <select class="form-select" [(ngModel)]="attrs[fld.key]" [class.is-invalid]="touched && fld.required && !(attrs[fld.key]?.trim())">
+                      <option value="">Select {{ fld.label }}</option>
+                      @for (opt of fld.options; track opt) { <option [value]="opt">{{ opt }}</option> }
+                    </select>
+                  } @else {
+                    <input class="form-control" [(ngModel)]="attrs[fld.key]" [placeholder]="fld.placeholder || ('Enter ' + fld.label)" [class.is-invalid]="touched && fld.required && !(attrs[fld.key]?.trim())" />
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
       <div class="card mb-3">
-        <div class="card-header d-flex justify-content-between align-items-center">
-          <span class="card-title">Colours & sizes</span>
+        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div>
+            <span class="card-title">{{ catSpec().colorLabel }} &amp; {{ catSpec().sizeLabel }}</span>
+            @if (variantsMandatory()) {
+              <span class="badge bg-primary-subtle text-primary ms-2" style="font-size: 0.7rem;">Required for category</span>
+            }
+          </div>
           <div class="form-check form-switch mb-0">
-            <input class="form-check-input" type="checkbox" id="hasVar" [(ngModel)]="hasVariants" (ngModelChange)="$event && !rows.length && buildRows()" />
-            <label class="form-check-label small" for="hasVar">This product comes in colours / sizes</label>
+            <input class="form-check-input" type="checkbox" id="hasVar" [(ngModel)]="hasVariants" [disabled]="variantsMandatory()" (ngModelChange)="$event && !rows.length && buildRows()" />
+            <label class="form-check-label small" for="hasVar">{{ variantsMandatory() ? 'Compulsory for this category' : 'This product comes in variants' }}</label>
           </div>
         </div>
         @if (hasVariants) {
           <div class="card-body">
             <div class="row g-3 mb-3">
               <div class="col-md-6">
-                <label class="form-label">Colours</label>
+                <label class="form-label" [class.required]="catSpec().colorRequired">{{ catSpec().colorLabel }}</label>
                 <div class="input-group input-group-sm">
-                  <input class="form-control" [(ngModel)]="colorInput" (keydown.enter)="$event.preventDefault(); addOption('color')" placeholder="e.g. Red, Blue" />
+                  <input class="form-control" [(ngModel)]="colorInput" (keydown.enter)="$event.preventDefault(); addOption('color')" [placeholder]="'Add ' + catSpec().colorLabel.toLowerCase()" />
                   <button class="btn btn-outline-primary" type="button" (click)="addOption('color')">Add</button>
                 </div>
+                @if (catSpec().colorPresets.length) {
+                  <div class="d-flex flex-wrap gap-1 mt-2">
+                    @for (preset of catSpec().colorPresets; track preset) {
+                      <button type="button" class="btn btn-xs py-0 px-2 rounded-pill border small" [class.btn-primary]="hasOption('color', preset)" [class.btn-light]="!hasOption('color', preset)" (click)="togglePreset('color', preset)">{{ preset }}</button>
+                    }
+                  </div>
+                }
                 <div class="d-flex flex-wrap gap-1 mt-2">
-                  @for (c of colors; track c; let i = $index) { <span class="badge rounded-pill text-bg-light border">{{ c }} <i class="bi bi-x ms-1" role="button" (click)="removeOption('color', i)" aria-label="Remove"></i></span> }
+                  @for (c of colors; track c; let i = $index) { <span class="badge rounded-pill text-bg-primary">{{ c }} <i class="bi bi-x ms-1" role="button" (click)="removeOption('color', i)" aria-label="Remove"></i></span> }
                 </div>
               </div>
               <div class="col-md-6">
-                <label class="form-label">Sizes</label>
+                <label class="form-label" [class.required]="catSpec().sizeRequired">{{ catSpec().sizeLabel }}</label>
                 <div class="input-group input-group-sm">
-                  <input class="form-control" [(ngModel)]="sizeInput" (keydown.enter)="$event.preventDefault(); addOption('size')" placeholder="e.g. S, M, L or 7, 8, 9" />
+                  <input class="form-control" [(ngModel)]="sizeInput" (keydown.enter)="$event.preventDefault(); addOption('size')" [placeholder]="'Add ' + catSpec().sizeLabel.toLowerCase()" />
                   <button class="btn btn-outline-primary" type="button" (click)="addOption('size')">Add</button>
                 </div>
+                @if (catSpec().sizePresets.length) {
+                  <div class="d-flex flex-wrap gap-1 mt-2">
+                    @for (preset of catSpec().sizePresets; track preset) {
+                      <button type="button" class="btn btn-xs py-0 px-2 rounded-pill border small" [class.btn-primary]="hasOption('size', preset)" [class.btn-light]="!hasOption('size', preset)" (click)="togglePreset('size', preset)">{{ preset }}</button>
+                    }
+                  </div>
+                }
                 <div class="d-flex flex-wrap gap-1 mt-2">
-                  @for (s of sizes; track s; let i = $index) { <span class="badge rounded-pill text-bg-light border">{{ s }} <i class="bi bi-x ms-1" role="button" (click)="removeOption('size', i)" aria-label="Remove"></i></span> }
+                  @for (s of sizes; track s; let i = $index) { <span class="badge rounded-pill text-bg-primary">{{ s }} <i class="bi bi-x ms-1" role="button" (click)="removeOption('size', i)" aria-label="Remove"></i></span> }
                 </div>
               </div>
             </div>

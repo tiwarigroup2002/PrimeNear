@@ -32,7 +32,17 @@ import { ModalComponent, PageHeaderComponent, StateComponent, StatusBadgeCompone
                   <tr class="row-link" [class.table-active]="selected()?._id === c._id" (click)="select(c)">
                     <td class="d-flex align-items-center gap-2">
                       @if (c.icon) { <img [src]="c.icon" class="thumb" alt="" /> } @else { <span class="thumb"><i class="bi bi-tag"></i></span> }
-                      <span><span class="cell-title d-block">{{ c.name }}</span><span class="cell-sub">{{ c.description }}</span></span>
+                      <span>
+                        <span class="cell-title d-block">{{ c.name }}</span>
+                        <span class="cell-sub d-block">{{ c.description }}</span>
+                        @if (c.resolvedSpec; as sp) {
+                          <span class="d-flex flex-wrap gap-1 mt-1">
+                            @if (sp.sizeRequired) { <span class="badge bg-primary-subtle text-primary" style="font-size:0.65rem">{{ sp.sizeLabel }} req.</span> }
+                            @if (sp.colorRequired) { <span class="badge bg-info-subtle text-info-emphasis" style="font-size:0.65rem">{{ sp.colorLabel }} req.</span> }
+                            @if (sp.fields.length) { <span class="badge bg-light text-secondary border" style="font-size:0.65rem">{{ sp.fields.length }} spec(s)</span> }
+                          </span>
+                        }
+                      </span>
                     </td>
                     <td class="text-center">{{ c.subCategoryCount }}</td>
                     <td class="text-center">{{ c.productCount }}</td>
@@ -83,9 +93,30 @@ import { ModalComponent, PageHeaderComponent, StateComponent, StatusBadgeCompone
         <div class="col-6 d-flex align-items-end"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="ca" [(ngModel)]="catForm.isActive" /><label class="form-check-label" for="ca">Active</label></div></div>
       </div>
       <label class="form-label">Icon / image</label>
-      <div class="d-flex gap-2 align-items-center">
+      <div class="d-flex gap-2 align-items-center mb-3">
         @if (iconPreview()) { <img [src]="iconPreview()" class="thumb" alt="" /> }
         <input type="file" class="form-control" accept="image/*" (change)="onIcon($event)" />
+      </div>
+      <div class="border rounded p-2 bg-body-tertiary small">
+        <div class="fw-semibold mb-2">Product Requirements (Variant &amp; Size Rules)</div>
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="sr" [(ngModel)]="specForm.sizeRequired" /><label class="form-check-label" for="sr">Size / Pack required</label></div>
+          </div>
+          <div class="col-6">
+            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="cr" [(ngModel)]="specForm.colorRequired" /><label class="form-check-label" for="cr">Colour / Option required</label></div>
+          </div>
+          <div class="col-6"><label class="form-label small mb-0">Size / Pack label</label><input class="form-control form-control-sm" [(ngModel)]="specForm.sizeLabel" placeholder="e.g. Size (UK / India)" /></div>
+          <div class="col-6"><label class="form-label small mb-0">Colour / Option label</label><input class="form-control form-control-sm" [(ngModel)]="specForm.colorLabel" placeholder="e.g. Colour" /></div>
+          <div class="col-12"><label class="form-label small mb-0">Size presets (comma-separated)</label><input class="form-control form-control-sm" [(ngModel)]="specForm.sizePresetsText" placeholder="e.g. 6, 7, 8, 9, 10 or S, M, L, XL" /></div>
+          <div class="col-8"><label class="form-label small mb-0">Colour presets (comma-separated)</label><input class="form-control form-control-sm" [(ngModel)]="specForm.colorPresetsText" placeholder="e.g. Black, Brown, White" /></div>
+          <div class="col-4">
+            <label class="form-label small mb-0">Size guide</label>
+            <select class="form-select form-select-sm" [(ngModel)]="specForm.sizeGuideType">
+              <option value="">None</option><option value="footwear">Footwear</option><option value="apparel">Apparel</option>
+            </select>
+          </div>
+        </div>
       </div>
       <div modal-footer class="modal-footer">
         <button class="btn btn-light" (click)="catOpen.set(false)">Cancel</button>
@@ -120,6 +151,7 @@ export class CategoriesComponent implements OnInit {
 
   catOpen = signal(false);
   catForm: any = {};
+  specForm: any = { sizeRequired: false, sizeLabel: '', sizePresetsText: '', colorRequired: false, colorLabel: '', colorPresetsText: '', sizeGuideType: '' };
   iconFile: File | null = null;
   iconPreview = signal<string | null>(null);
   subOpen = signal(false);
@@ -150,6 +182,16 @@ export class CategoriesComponent implements OnInit {
 
   openCat(c?: Category) {
     this.catForm = c ? { _id: c._id, name: c.name, description: c.description || '', sortOrder: c.sortOrder ?? 0, isActive: c.isActive } : { name: '', description: '', sortOrder: this.categories().length, isActive: true };
+    const sp = c?.specConfig || c?.resolvedSpec;
+    this.specForm = {
+      sizeRequired: Boolean(sp?.sizeRequired),
+      sizeLabel: sp?.sizeLabel || '',
+      sizePresetsText: (sp?.sizePresets || []).join(', '),
+      colorRequired: Boolean(sp?.colorRequired),
+      colorLabel: sp?.colorLabel || '',
+      colorPresetsText: (sp?.colorPresets || []).join(', '),
+      sizeGuideType: sp?.sizeGuideType || '',
+    };
     this.iconFile = null;
     this.iconPreview.set(c?.icon || null);
     this.catOpen.set(true);
@@ -174,7 +216,20 @@ export class CategoriesComponent implements OnInit {
   saveCat() {
     if (!this.catForm.name?.trim()) return this.toast.warning('Name is required');
     this.saving.set(true);
-    const fd = this.formData(this.catForm);
+    const splitCsv = (s: string) => String(s || '').split(',').map((x) => x.trim()).filter(Boolean);
+    const payload = {
+      ...this.catForm,
+      specConfig: JSON.stringify({
+        sizeRequired: Boolean(this.specForm.sizeRequired),
+        ...(this.specForm.sizeLabel?.trim() ? { sizeLabel: this.specForm.sizeLabel.trim() } : {}),
+        sizePresets: splitCsv(this.specForm.sizePresetsText),
+        colorRequired: Boolean(this.specForm.colorRequired),
+        ...(this.specForm.colorLabel?.trim() ? { colorLabel: this.specForm.colorLabel.trim() } : {}),
+        colorPresets: splitCsv(this.specForm.colorPresetsText),
+        sizeGuideType: this.specForm.sizeGuideType || null,
+      }),
+    };
+    const fd = this.formData(payload);
     const req: Observable<any> = this.catForm._id ? this.http.put(`${this.api.base}/categories/${this.catForm._id}`, fd) : this.http.post(`${this.api.base}/categories`, fd);
     req.subscribe({
       next: () => { this.saving.set(false); this.catOpen.set(false); this.toast.success('Category saved'); this.lookup.invalidate('categories'); this.load(); },

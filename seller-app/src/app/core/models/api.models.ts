@@ -121,12 +121,34 @@ export interface ShopSummary {
   tahsil?: string;
 }
 
+export interface SpecField {
+  key: string;
+  label: string;
+  type: 'text' | 'select';
+  required: boolean;
+  options?: string[];
+  placeholder?: string;
+}
+
+export interface CategorySpec {
+  sizeRequired: boolean;
+  sizeLabel: string;
+  sizePresets: string[];
+  colorRequired: boolean;
+  colorLabel: string;
+  colorPresets: string[];
+  sizeGuideType?: 'footwear' | 'apparel' | null;
+  fields: SpecField[];
+}
+
 export interface Product {
   _id: string;
   name: string;
   categoryId: any;
   // Colour / size combinations (empty for simple products)
   variants?: ProductVariant[];
+  attributes?: Record<string, string>;
+  missingRequirements?: string[];
   subCategoryId?: any;
   description?: string;
   images: string[];

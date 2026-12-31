@@ -9,6 +9,12 @@ const { getPagination, paginated, searchRegex, escapeRegex } = require('../../ut
 const { fileUrl } = require('../../middleware/upload');
 const { Product, Category, SubCategory, Counter, Customer, Notification, StockMovement } = require('../../models');
 const { getSettings } = require('../../services/settings.service');
+const {
+  resolveCategorySpec,
+  cleanAttributesMap,
+  findMissingRequirements,
+  validateCategoryRequirements,
+} = require('../../config/categorySpecs');
 
 const MAX_IMAGES = 6;
 const MAX_VIDEOS = 2;
@@ -20,8 +26,9 @@ async function findProduct(req) {
 }
 
 async function validateCatalog({ categoryId, subCategoryId, gstRate }) {
+  let cat = null;
   if (categoryId) {
-    const cat = await Category.findOne({ _id: categoryId, isActive: true });
+    cat = await Category.findOne({ _id: categoryId, isActive: true });
     if (!cat) throw ApiError.badRequest('Select a valid category');
     if (subCategoryId && !(await SubCategory.exists({ _id: subCategoryId, categoryId, isActive: true }))) {
       throw ApiError.badRequest('Sub-category does not belong to the selected category');
@@ -31,6 +38,7 @@ async function validateCatalog({ categoryId, subCategoryId, gstRate }) {
     const slabs = (await getSettings()).gstSettings.slabs.map((s) => s.percentage);
     if (!slabs.includes(Number(gstRate))) throw ApiError.badRequest(`GST rate must be one of: ${slabs.join(', ')}%`);
   }
+  return cat;
 }
 
 /** SKU like BHAG-FOO-0007 (shop prefix, category prefix, running number per shop). */
@@ -106,10 +114,15 @@ async function list(req, res) {
   if (status === 'lowStock') filter.$expr = { $and: [{ $gt: ['$stock', 0] }, { $lte: ['$stock', '$lowStockThreshold'] }] };
   const sort = { name: { name: 1 }, stock: { stock: 1 }, price: { finalPrice: 1 }, sales: { soldCount: -1 } }[req.query.sortBy] || { createdAt: -1 };
   const [items, total] = await Promise.all([
-    Product.find(filter).sort(sort).skip(p.skip).limit(p.limit).populate('categoryId', 'name').populate('subCategoryId', 'name'),
+    Product.find(filter).sort(sort).skip(p.skip).limit(p.limit).populate('categoryId', 'name specConfig').populate('subCategoryId', 'name'),
     Product.countDocuments(filter),
   ]);
-  return ok(res, paginated(items, total, p));
+  const enriched = items.map((doc) => {
+    const o = doc.toJSON();
+    o.missingRequirements = findMissingRequirements(doc.categoryId, o);
+    return o;
+  });
+  return ok(res, paginated(enriched, total, p));
 }
 
 /** GET /products/search?q= - quick lookup for billing (name, SKU or barcode) */
@@ -123,9 +136,10 @@ async function quickSearch(req, res) {
 
 async function getOne(req, res) {
   const product = await findProduct(req);
-  await product.populate([{ path: 'categoryId', select: 'name' }, { path: 'subCategoryId', select: 'name' }]);
+  await product.populate([{ path: 'categoryId', select: 'name specConfig' }, { path: 'subCategoryId', select: 'name' }]);
   const movements = await StockMovement.find({ productId: product._id }).sort({ createdAt: -1 }).limit(20);
-  return ok(res, { product, movements });
+  const categorySpec = resolveCategorySpec(product.categoryId);
+  return ok(res, { product, movements, categorySpec });
 }
 
 const MAX_VARIANTS = 100;
@@ -183,17 +197,22 @@ function applyVariants(product, json) {
 
 async function create(req, res) {
   const body = { ...req.body };
-  await validateCatalog(body);
+  const cat = await validateCatalog(body);
   if (!body.sku) body.sku = await nextSku(req.seller, body.categoryId);
   else if (await Product.exists({ sellerId: req.sellerId, sku: body.sku, isDeleted: false })) throw ApiError.conflict('SKU already used by another product');
   const images = uploaded(req, 'images').slice(0, MAX_IMAGES);
   const videos = uploaded(req, 'videos').slice(0, MAX_VIDEOS);
   const variantsJson = body.variants;
+  const attrsRaw = body.attributes;
   delete body.keepImages;
   delete body.keepVideos;
   delete body.variants;
-  const product = new Product({ ...body, images, videos, sellerId: req.sellerId, barcode: body.barcode || body.sku });
+  delete body.attributes;
+  const spec = resolveCategorySpec(cat);
+  const attributes = cleanAttributesMap(spec, attrsRaw);
+  const product = new Product({ ...body, images, videos, attributes, sellerId: req.sellerId, barcode: body.barcode || body.sku });
   if (variantsJson) applyVariants(product, variantsJson);
+  validateCategoryRequirements(cat, { variants: product.variants, attributes: product.attributes });
   if (product.variants.length && body.sellingPrice === undefined) product.sellingPrice = 0; // set from variants on save
   await product.save();
   if (product.variants.length) {
@@ -209,7 +228,8 @@ async function create(req, res) {
 async function update(req, res) {
   const product = await findProduct(req);
   const body = { ...req.body };
-  await validateCatalog({ categoryId: body.categoryId || (body.subCategoryId ? product.categoryId : undefined), subCategoryId: body.subCategoryId, gstRate: body.gstRate });
+  const targetCatId = body.categoryId || product.categoryId;
+  const cat = await validateCatalog({ categoryId: targetCatId, subCategoryId: body.subCategoryId, gstRate: body.gstRate });
   if (body.sku && body.sku !== product.sku && (await Product.exists({ sellerId: req.sellerId, sku: body.sku, isDeleted: false, _id: { $ne: product._id } }))) {
     throw ApiError.conflict('SKU already used by another product');
   }
@@ -223,11 +243,19 @@ async function update(req, res) {
   delete body.keepImages;
   delete body.keepVideos;
   const variantsJson = body.variants;
+  const attrsRaw = body.attributes;
   delete body.variants;
+  delete body.attributes;
   Object.assign(product, body);
+  const spec = resolveCategorySpec(cat);
+  if (attrsRaw !== undefined) {
+    product.attributes = cleanAttributesMap(spec, attrsRaw);
+    product.markModified('attributes');
+  }
   if (variantsJson !== undefined) {
     const before = new Set((product.variants || []).map((v) => String(v._id)));
     applyVariants(product, variantsJson);
+    validateCategoryRequirements(cat, { variants: product.variants, attributes: product.attributes });
     await product.save();
     // Opening stock of newly added variants is logged like any stock change
     const added = product.variants.filter((v) => !before.has(String(v._id)) && v.stock > 0);
@@ -235,6 +263,7 @@ async function update(req, res) {
       await StockMovement.insertMany(added.map((v) => ({ sellerId: req.sellerId, productId: product._id, variantId: v._id, variantLabel: Product.variantLabel(v), change: v.stock, balanceAfter: v.stock, reason: 'Added', note: 'Opening stock', byType: 'Seller', by: req.sellerId })));
     }
   } else {
+    validateCategoryRequirements(cat, { variants: product.variants, attributes: product.attributes });
     await product.save();
   }
   return ok(res, product, 'Product updated');
@@ -364,10 +393,19 @@ async function csvTemplate(_req, res) {
   res.send('name,category,subCategory,sellingPrice,mrp,costPrice,gstRate,stock,sku,description,lowStockThreshold\nRed Casual Shoes,Footwear,Casual Shoes,500,600,300,18,10,,Comfortable red shoes,5\n');
 }
 
-/** GET /categories (+ sub-categories) for product forms */
+/** GET /categories (+ sub-categories + category spec rules) for product forms */
 async function categories(_req, res) {
   const [cats, subs] = await Promise.all([Category.find({ isActive: true }).sort({ sortOrder: 1, name: 1 }), SubCategory.find({ isActive: true }).sort({ name: 1 })]);
-  return ok(res, cats.map((c) => ({ _id: c._id, name: c.name, icon: c.icon, subCategories: subs.filter((s) => String(s.categoryId) === String(c._id)).map((s) => ({ _id: s._id, name: s.name })) })));
+  return ok(
+    res,
+    cats.map((c) => ({
+      _id: c._id,
+      name: c.name,
+      icon: c.icon,
+      specConfig: resolveCategorySpec(c),
+      subCategories: subs.filter((s) => String(s.categoryId) === String(c._id)).map((s) => ({ _id: s._id, name: s.name })),
+    }))
+  );
 }
 
 module.exports = { list, quickSearch, getOne, create, update, remove, toggle, bulk, barcode, bulkUpload, csvTemplate, categories, addSubCategory, addVariantImages };

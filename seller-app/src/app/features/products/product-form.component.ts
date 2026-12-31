@@ -9,13 +9,23 @@ import { AppConfigService } from '../../core/services/app-config.service';
 import { ToastService } from '../../core/services/toast.service';
 import { ConfirmService } from '../../core/services/confirm.service';
 import { errorMessage } from '../../core/interceptors/auth.interceptor';
-import { Product } from '../../core/models/api.models';
+import { CategorySpec, Product } from '../../core/models/api.models';
 import { compressImage } from '../../core/utils/image';
 import { InrPipe, PageHeaderComponent, SheetComponent, StateComponent } from '../../shared';
 
-interface Cat { _id: string; name: string; subCategories: { _id: string; name: string }[] }
+interface Cat { _id: string; name: string; specConfig?: CategorySpec; subCategories: { _id: string; name: string }[] }
 /** One colour / size combination in the form */
 interface VariantRow { _id?: string; color: string; size: string; sellingPrice: any; mrp: any; stock: number; sku: string; isActive: boolean; images: string[]; newFiles: { file: File; url: string }[] }
+
+const FALLBACK_SPEC: CategorySpec = {
+  sizeRequired: false,
+  sizeLabel: 'Size / Pack / Variant',
+  sizePresets: [],
+  colorRequired: false,
+  colorLabel: 'Colour / Option',
+  colorPresets: [],
+  fields: [],
+};
 
 @Component({
   selector: 'app-product-form',
@@ -49,7 +59,11 @@ export class ProductFormComponent implements OnInit {
   adjust = { quantity: null as number | null, mode: 'add', reason: 'Added', note: '', variantId: '' };
 
   subs = computed(() => this.categories().find((c) => c._id === this.catId())?.subCategories ?? []);
+  catSpec = computed<CategorySpec>(() => this.categories().find((c) => c._id === this.catId())?.specConfig ?? this.loadedSpec() ?? FALLBACK_SPEC);
+  variantsMandatory = computed(() => this.catSpec().sizeRequired || this.catSpec().colorRequired);
   private catId = signal('');
+  private loadedSpec = signal<CategorySpec | null>(null);
+  attrs: Record<string, string> = {};
 
   get isEdit() { return !!this.id; }
   get gst() { return Math.round((Number(this.f.sellingPrice) || 0) * (Number(this.f.gstRate) || 0)) / 100; }
@@ -69,16 +83,19 @@ export class ProductFormComponent implements OnInit {
   load() {
     this.loading.set(true);
     this.api.get<any>(`/products/${this.id}`).subscribe({
-      next: ({ product, movements }) => {
+      next: ({ product, movements, categorySpec }) => {
         this.product.set(product);
         this.movements.set(movements);
+        this.loadedSpec.set(categorySpec || null);
         this.f = { ...product, categoryId: product.categoryId?._id, subCategoryId: product.subCategoryId?._id || '', mrp: product.mrp ?? null, costPrice: product.costPrice ?? null };
         this.catId.set(this.f.categoryId);
+        this.attrs = { ...(product.attributes || {}) };
         this.existingImages = [...product.images];
         this.existingVideos = [...((product as any).videos || [])];
         this.newFiles = [];
         this.newVideos = [];
         this.loadVariants(product);
+        if (this.variantsMandatory()) this.hasVariants = true;
         this.loading.set(false);
       },
       error: (e) => { this.toast.error(errorMessage(e)); this.router.navigate(['/products']); },
@@ -88,6 +105,9 @@ export class ProductFormComponent implements OnInit {
   onCategory() {
     this.catId.set(this.f.categoryId);
     this.f.subCategoryId = '';
+    if (this.variantsMandatory()) {
+      this.hasVariants = true;
+    }
   }
 
   async addImages(e: Event) {
@@ -166,6 +186,19 @@ export class ProductFormComponent implements OnInit {
     this.buildRows();
   }
 
+  hasOption(kind: 'color' | 'size', value: string): boolean {
+    const list = kind === 'color' ? this.colors : this.sizes;
+    return list.some((x) => x.toLowerCase() === value.toLowerCase());
+  }
+
+  togglePreset(kind: 'color' | 'size', value: string) {
+    const list = kind === 'color' ? this.colors : this.sizes;
+    const idx = list.findIndex((x) => x.toLowerCase() === value.toLowerCase());
+    if (idx >= 0) list.splice(idx, 1);
+    else list.push(value);
+    this.buildRows();
+  }
+
   /** One row for every colour × size; existing rows (price, stock, photos) are kept. */
   buildRows() {
     const colors = this.colors.length ? this.colors : [''];
@@ -217,9 +250,22 @@ export class ProductFormComponent implements OnInit {
     return this.f.name?.trim().length >= 2 && this.f.categoryId && priceOk;
   }
 
+  missingSpecField() {
+    return (this.catSpec().fields || []).find((fld) => fld.required && !String(this.attrs[fld.key] ?? '').trim());
+  }
+
   save() {
     this.touched = true;
     if (!this.valid()) return this.toast.warning('Fill the required fields');
+    const spec = this.catSpec();
+    const missingField = this.missingSpecField();
+    if (missingField) return this.toast.warning(`${missingField.label} is required for this category`);
+    if (spec.sizeRequired && (!this.hasVariants || !this.sizes.length || this.rows.some((r) => !r.size.trim()))) {
+      return this.toast.warning(`${spec.sizeLabel} is required for this category. Add at least one option.`);
+    }
+    if (spec.colorRequired && (!this.hasVariants || !this.colors.length || this.rows.some((r) => !r.color.trim()))) {
+      return this.toast.warning(`${spec.colorLabel} is required for this category. Add at least one option.`);
+    }
     if (this.hasVariants) {
       if (!this.rows.length) return this.toast.warning('Add at least one colour or size');
       const bad = this.rows.find((r) => r.sellingPrice === null || r.sellingPrice === '' || Number(r.sellingPrice) < 0);
@@ -231,6 +277,12 @@ export class ProductFormComponent implements OnInit {
     const fields = ['name', 'categoryId', 'subCategoryId', 'description', 'costPrice', 'gstRate', 'lowStockThreshold', 'sku', 'isActive'];
     if (!this.hasVariants) fields.push('mrp', 'sellingPrice');
     if (!this.isEdit && !this.hasVariants) fields.push('stock');
+    const cleanAttrs: Record<string, string> = {};
+    (spec.fields || []).forEach((fld) => {
+      const val = String(this.attrs[fld.key] ?? '').trim();
+      if (val) cleanAttrs[fld.key] = val;
+    });
+    fd.append('attributes', JSON.stringify(cleanAttrs));
     // Turning variants off sends an empty list; on sends every combination
     if (this.hasVariants || this.product()?.variants?.length) {
       fd.append('variants', JSON.stringify(this.hasVariants ? this.rows.map((r) => ({ _id: r._id, color: r.color, size: r.size, sellingPrice: r.sellingPrice, mrp: r.mrp, sku: r.sku, isActive: r.isActive, stock: r.stock, images: r.images })) : []));

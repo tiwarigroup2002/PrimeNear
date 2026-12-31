@@ -49,6 +49,8 @@ const productSchema = new mongoose.Schema(
     soldCount: { type: Number, default: 0 },
     // Colour / size combinations. Empty for simple products.
     variants: { type: [variantSchema], default: [] },
+    // Category-specific product specifications (e.g. Material, Fabric, Warranty, Dietary)
+    attributes: { type: Map, of: String, default: {} },
   },
   { timestamps: true }
 );
