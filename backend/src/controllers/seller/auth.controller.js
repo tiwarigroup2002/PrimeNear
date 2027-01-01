@@ -95,6 +95,8 @@ async function publicConfig(_req, res) {
     lowStockThreshold: s.lowStockThreshold,
     maintenanceMode: s.maintenanceMode,
     maintenanceMessage: s.maintenanceMessage,
+    appVersion: s.appVersionSettings?.seller || {},
+    updateMessage: s.appVersionSettings?.updateMessage || '',
   });
 }
 

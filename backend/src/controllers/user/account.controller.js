@@ -215,7 +215,17 @@ async function deleteNotification(req, res) {
 /** GET /config - public branding & support info */
 async function publicConfig(_req, res) {
   const s = await getSettings();
-  return ok(res, { platformName: s.platformName, platformLogo: s.platformLogo, supportPhone: s.supportPhone, supportEmail: s.supportEmail, supportHours: s.supportHours, maintenanceMode: s.maintenanceMode, maintenanceMessage: s.maintenanceMessage });
+  return ok(res, {
+    platformName: s.platformName,
+    platformLogo: s.platformLogo,
+    supportPhone: s.supportPhone,
+    supportEmail: s.supportEmail,
+    supportHours: s.supportHours,
+    maintenanceMode: s.maintenanceMode,
+    maintenanceMessage: s.maintenanceMessage,
+    appVersion: s.appVersionSettings?.user || {},
+    updateMessage: s.appVersionSettings?.updateMessage || '',
+  });
 }
 
 module.exports = {

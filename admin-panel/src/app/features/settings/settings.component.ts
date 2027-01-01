@@ -12,7 +12,7 @@ import { ConfirmService } from '../../core/services/confirm.service';
 import { errorMessage } from '../../core/interceptors/auth.interceptor';
 import { PageHeaderComponent, StateComponent } from '../../shared';
 
-type Tab = 'general' | 'commission' | 'gst' | 'delivery' | 'payment' | 'notifications' | 'security' | 'maintenance';
+type Tab = 'general' | 'commission' | 'gst' | 'delivery' | 'payment' | 'notifications' | 'security' | 'appVersions' | 'maintenance';
 
 @Component({
   selector: 'app-settings',
@@ -37,6 +37,7 @@ export class SettingsComponent implements OnInit {
     ['payment', 'Payment methods', 'bi-credit-card'],
     ['notifications', 'Notifications', 'bi-bell'],
     ['security', 'Security', 'bi-shield-lock'],
+    ['appVersions', 'App versions', 'bi-phone'],
     ['maintenance', 'Maintenance', 'bi-cone-striped'],
   ];
   tab = signal<Tab>((inject(ActivatedRoute).snapshot.queryParamMap.get('tab') as Tab) || 'general');
@@ -54,6 +55,11 @@ export class SettingsComponent implements OnInit {
   payment: any = {};
   notifications: any = {};
   security: any = {};
+  appVersions: any = {
+    user: { androidVersion: '', androidStoreUrl: '', iosVersion: '', iosStoreUrl: '' },
+    seller: { androidVersion: '', androidStoreUrl: '', iosVersion: '', iosStoreUrl: '' },
+    updateMessage: '',
+  };
   maintenance = { enabled: false, message: '' };
 
   ngOnInit() {
@@ -77,6 +83,12 @@ export class SettingsComponent implements OnInit {
         this.payment = { ...s.paymentSettings };
         this.notifications = { ...s.notificationSettings };
         this.security = { ...s.securitySettings };
+        const av = s.appVersionSettings || {};
+        this.appVersions = {
+          user: { androidVersion: '', androidStoreUrl: '', iosVersion: '', iosStoreUrl: '', ...(av.user || {}) },
+          seller: { androidVersion: '', androidStoreUrl: '', iosVersion: '', iosStoreUrl: '', ...(av.seller || {}) },
+          updateMessage: av.updateMessage || '',
+        };
         this.maintenance = { enabled: s.maintenanceMode, message: s.maintenanceMessage || '' };
         this.loading.set(false);
       },
@@ -137,6 +149,24 @@ export class SettingsComponent implements OnInit {
       if (!ok) return;
     }
     this.save('/settings/security', { enableTwoFactor: sec.enableTwoFactor, sessionTimeout: Number(sec.sessionTimeout), maxLoginAttempts: Number(sec.maxLoginAttempts), lockMinutes: Number(sec.lockMinutes), passwordExpiryDays: Number(sec.passwordExpiryDays) });
+  }
+
+  saveAppVersions() {
+    this.save('/settings/app-versions', {
+      user: {
+        androidVersion: (this.appVersions.user?.androidVersion || '').trim(),
+        androidStoreUrl: (this.appVersions.user?.androidStoreUrl || '').trim(),
+        iosVersion: (this.appVersions.user?.iosVersion || '').trim(),
+        iosStoreUrl: (this.appVersions.user?.iosStoreUrl || '').trim(),
+      },
+      seller: {
+        androidVersion: (this.appVersions.seller?.androidVersion || '').trim(),
+        androidStoreUrl: (this.appVersions.seller?.androidStoreUrl || '').trim(),
+        iosVersion: (this.appVersions.seller?.iosVersion || '').trim(),
+        iosStoreUrl: (this.appVersions.seller?.iosStoreUrl || '').trim(),
+      },
+      updateMessage: (this.appVersions.updateMessage || '').trim(),
+    });
   }
 
   async saveMaintenance() {

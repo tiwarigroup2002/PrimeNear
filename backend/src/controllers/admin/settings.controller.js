@@ -50,6 +50,7 @@ const delivery = (req, res) => applyUpdate(req, res, { deliverySettings: req.bod
 const notifications = (req, res) => applyUpdate(req, res, { notificationSettings: req.body }, 'Notification settings');
 const security = (req, res) => applyUpdate(req, res, { securitySettings: req.body }, 'Security settings');
 const payment = (req, res) => applyUpdate(req, res, { paymentSettings: req.body }, 'Payment settings');
+const appVersions = (req, res) => applyUpdate(req, res, { appVersionSettings: req.body }, 'App version settings');
 
 async function gst(req, res) {
   const pct = req.body.slabs.map((s) => s.percentage);
@@ -68,4 +69,4 @@ async function uploadLogo(req, res) {
   return ok(res, { logoUrl }, 'Logo uploaded');
 }
 
-module.exports = { get, update, commission, gst, delivery, notifications, security, payment, maintenance, uploadLogo };
+module.exports = { get, update, commission, gst, delivery, notifications, security, payment, appVersions, maintenance, uploadLogo };

@@ -34,6 +34,17 @@ const security = Joi.object({
   passwordExpiryDays: Joi.number().integer().min(0).max(365),
 });
 const payment = Joi.object({ enableCashPayment: Joi.boolean(), enableOnlinePayment: Joi.boolean() });
+const appPlatformVersion = Joi.object({
+  androidVersion: Joi.string().trim().allow('').max(30),
+  androidStoreUrl: Joi.string().trim().uri().allow('').max(500),
+  iosVersion: Joi.string().trim().allow('').max(30),
+  iosStoreUrl: Joi.string().trim().uri().allow('').max(500),
+});
+const appVersions = Joi.object({
+  user: appPlatformVersion,
+  seller: appPlatformVersion,
+  updateMessage: Joi.string().trim().allow('').max(300),
+}).min(1);
 
 const general = Joi.object({
   platformName: Joi.string().trim().min(2).max(60),
@@ -48,6 +59,7 @@ const general = Joi.object({
   notificationSettings: notifications,
   securitySettings: security,
   paymentSettings: payment,
+  appVersionSettings: appVersions,
 }).min(1);
 
 router.get('/', requirePermission('settings.view', 'settings.manage'), ctrl.get);
@@ -59,6 +71,7 @@ router.put('/delivery', requirePermission('settings.manage'), validate(delivery.
 router.put('/notifications', requirePermission('settings.manage'), validate(notifications.min(1)), ctrl.notifications);
 router.put('/security', requirePermission('settings.manage'), validate(security.min(1)), ctrl.security);
 router.put('/payment', requirePermission('settings.manage'), validate(payment.min(1)), ctrl.payment);
+router.put('/app-versions', requirePermission('settings.manage'), validate(appVersions), ctrl.appVersions);
 router.post('/maintenance-mode', requirePermission('settings.manage'), validate(Joi.object({ enabled: Joi.boolean().required(), message: Joi.string().allow('').max(300) })), ctrl.maintenance);
 
 module.exports = router;

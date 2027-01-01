@@ -130,6 +130,58 @@
               <div class="card-footer text-end"><button class="btn btn-primary" (click)="saveSecurity()">Save</button></div>
             </div>
           }
+          @case ('appVersions') {
+            <div class="card">
+              <div class="card-header"><span class="card-title">App version gating (Play Store &amp; App Store)</span></div>
+              <div class="card-body row g-3">
+                <div class="col-12">
+                  <div class="alert alert-info small mb-0">
+                    Leave a version blank to allow any installed version. If a version is set and the mobile app version does not match it, users are blocked and redirected to the Play Store / App Store link.
+                  </div>
+                </div>
+                <div class="col-12"><hr class="my-1" /><strong class="small">Customer App (PrimeNear User)</strong></div>
+                <div class="col-md-4">
+                  <label class="form-label">Android required version</label>
+                  <input class="form-control" [(ngModel)]="appVersions.user.androidVersion" placeholder="e.g. 1.0.2 (blank = skip)" />
+                </div>
+                <div class="col-md-8">
+                  <label class="form-label">Google Play Store URL</label>
+                  <input type="url" class="form-control" [(ngModel)]="appVersions.user.androidStoreUrl" placeholder="https://play.google.com/store/apps/details?id=..." />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">iOS required version</label>
+                  <input class="form-control" [(ngModel)]="appVersions.user.iosVersion" placeholder="e.g. 1.0.2 (blank = skip)" />
+                </div>
+                <div class="col-md-8">
+                  <label class="form-label">Apple App Store URL</label>
+                  <input type="url" class="form-control" [(ngModel)]="appVersions.user.iosStoreUrl" placeholder="https://apps.apple.com/app/id..." />
+                </div>
+                <div class="col-12"><hr class="my-1" /><strong class="small">Seller App (PrimeNear Seller)</strong></div>
+                <div class="col-md-4">
+                  <label class="form-label">Android required version</label>
+                  <input class="form-control" [(ngModel)]="appVersions.seller.androidVersion" placeholder="e.g. 1.0.2 (blank = skip)" />
+                </div>
+                <div class="col-md-8">
+                  <label class="form-label">Google Play Store URL</label>
+                  <input type="url" class="form-control" [(ngModel)]="appVersions.seller.androidStoreUrl" placeholder="https://play.google.com/store/apps/details?id=..." />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">iOS required version</label>
+                  <input class="form-control" [(ngModel)]="appVersions.seller.iosVersion" placeholder="e.g. 1.0.2 (blank = skip)" />
+                </div>
+                <div class="col-md-8">
+                  <label class="form-label">Apple App Store URL</label>
+                  <input type="url" class="form-control" [(ngModel)]="appVersions.seller.iosStoreUrl" placeholder="https://apps.apple.com/app/id..." />
+                </div>
+                <div class="col-12"><hr class="my-1" /></div>
+                <div class="col-12">
+                  <label class="form-label">Force update message</label>
+                  <textarea class="form-control" rows="2" [(ngModel)]="appVersions.updateMessage" placeholder="A new version of the app is available. Please update to continue."></textarea>
+                </div>
+              </div>
+              <div class="card-footer text-end"><button class="btn btn-primary" (click)="saveAppVersions()">Save</button></div>
+            </div>
+          }
           @case ('maintenance') {
             <div class="card">
               <div class="card-header"><span class="card-title">Maintenance mode</span></div>

@@ -62,6 +62,21 @@ const platformSettingsSchema = new mongoose.Schema(
     lowStockThreshold: { type: Number, default: 5 },
     maintenanceMode: { type: Boolean, default: false },
     maintenanceMessage: String,
+    appVersionSettings: {
+      user: {
+        androidVersion: { type: String, default: '' },
+        androidStoreUrl: { type: String, default: '' },
+        iosVersion: { type: String, default: '' },
+        iosStoreUrl: { type: String, default: '' },
+      },
+      seller: {
+        androidVersion: { type: String, default: '' },
+        androidStoreUrl: { type: String, default: '' },
+        iosVersion: { type: String, default: '' },
+        iosStoreUrl: { type: String, default: '' },
+      },
+      updateMessage: { type: String, default: 'A new version of the app is available. Please update to continue.' },
+    },
     updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'Admin' },
   },
   { timestamps: true }
