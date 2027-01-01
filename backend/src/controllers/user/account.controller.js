@@ -105,7 +105,7 @@ async function updatePreferences(req, res) {
 
 async function uploadImage(req, res) {
   if (!req.file) throw ApiError.badRequest('Please choose an image');
-  req.user.profileImage = fileUrl('users', req.file.filename);
+  req.user.profileImage = req.file.location || fileUrl('users', req.file.filename);
   await req.user.save();
   return ok(res, { profileImage: req.user.profileImage }, 'Photo updated');
 }

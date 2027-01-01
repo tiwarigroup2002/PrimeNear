@@ -94,8 +94,11 @@ export class ProfileComponent {
   }
 
   upload(e: Event) {
-    const file = (e.target as HTMLInputElement).files?.[0];
+    const input = e.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
     if (!file) return;
+    if (file.size > 3 * 1024 * 1024) return this.toast.warning('Please choose an image under 3 MB');
     const fd = new FormData();
     fd.append('image', file);
     this.uploading.set(true);

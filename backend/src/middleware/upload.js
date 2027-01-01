@@ -7,7 +7,7 @@ const { S3Client } = require('@aws-sdk/client-s3');
 const config = require('../config');
 const ApiError = require('../utils/ApiError');
 
-const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml'];
+const IMAGE_TYPES = ['image/jpeg', 'image/jpg', 'image/pjpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml', 'image/avif'];
 const VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime', 'video/3gpp', 'video/x-matroska'];
 
 // ── S3 client ────────────────────────────────────────────────────────────────
@@ -28,11 +28,13 @@ function imageUpload(folder, { maxSizeMb = 5 } = {}) {
     storage: multerS3({
       s3,
       bucket: config.s3.bucket,
-      acl: 'public-read',
+      // Bucket uses BucketOwnerEnforced (ACLs disabled); public read comes from bucket policy.
+      acl: (_req, _file, cb) => cb(null, undefined),
       contentType: multerS3.AUTO_CONTENT_TYPE,
       key: (_req, file, cb) => {
         const ext = path.extname(file.originalname).toLowerCase() || '.jpg';
         const filename = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`;
+        file.filename = filename;
         cb(null, `${folder}/${filename}`);
       },
     }),
@@ -53,12 +55,14 @@ function productMediaUpload({ maxImages = 6, maxVideos = 2, imageMb = 10, videoM
     storage: multerS3({
       s3,
       bucket: config.s3.bucket,
-      acl: 'public-read',
+      // Bucket uses BucketOwnerEnforced (ACLs disabled); public read comes from bucket policy.
+      acl: (_req, _file, cb) => cb(null, undefined),
       contentType: multerS3.AUTO_CONTENT_TYPE,
       key: (_req, file, cb) => {
         const fallback = file.fieldname === 'videos' ? '.mp4' : '.jpg';
         const ext = path.extname(file.originalname).toLowerCase() || fallback;
         const filename = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`;
+        file.filename = filename;
         cb(null, `products/${filename}`);
       },
     }),
