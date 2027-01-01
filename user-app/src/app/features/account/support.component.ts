@@ -5,6 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/services/api.service';
 import { AppConfigService } from '../../core/services/app-config.service';
+import { CallService } from '../../core/services/call.service';
 import { ToastService } from '../../core/services/toast.service';
 import { PagedList } from '../../core/utils/paged-list';
 import { errorMessage } from '../../core/interceptors/auth.interceptor';
@@ -20,7 +21,7 @@ import { PageHeaderComponent, PaginationComponent, SheetComponent, StateComponen
       </app-page-header>
       <div class="card border-0 rounded-4 shadow-sm mb-3"><div class="card-body p-3 p-sm-4 small">
         <div class="fw-semibold mb-2">Contact {{ cfg.config().platformName }}</div>
-        @if (cfg.config().supportPhone) { <a class="btn btn-sm btn-outline-secondary rounded-pill me-2" [href]="'tel:' + cfg.config().supportPhone"><i class="bi bi-telephone me-1"></i>{{ cfg.config().supportPhone }}</a>
+        @if (cfg.config().supportPhone) { <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill me-2" (click)="call.open(cfg.config().supportPhone!, cfg.config().platformName + ' Support')"><i class="bi bi-telephone me-1"></i>{{ cfg.config().supportPhone }}</button>
           <a class="btn btn-sm btn-outline-success rounded-pill me-2" [href]="'https://wa.me/' + cfg.config().supportPhone" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-1"></i>WhatsApp</a> }
         @if (cfg.config().supportEmail) { <a class="btn btn-sm btn-outline-secondary rounded-pill" [href]="'mailto:' + cfg.config().supportEmail"><i class="bi bi-envelope me-1"></i>Email</a> }
         <details class="mt-3"><summary class="fw-semibold">FAQ</summary>
@@ -66,6 +67,7 @@ export class SupportComponent implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   cfg = inject(AppConfigService);
+  call = inject(CallService);
   list = new PagedList<any>('/support', {}, false);
   newOpen = signal(false);
   busy = signal(false);

@@ -109,7 +109,10 @@ import { InrPipe } from '../../shared';
           <div class="d-inline-flex align-items-center justify-content-center rounded-3 bg-light p-2 text-primary me-2" style="width: 36px; height: 36px;">
             <i class="bi bi-person-fill"></i>
           </div>
-          <span class="flex-grow-1 fw-semibold text-dark">Profile Details</span>
+          <span class="flex-grow-1 min-w-0">
+            <span class="d-block fw-semibold text-dark">Profile Details</span>
+            @if (auth.user()?.mobileNumber) { <small class="text-muted d-block">+91 {{ auth.user()!.mobileNumber }}</small> }
+          </span>
           <i class="bi bi-chevron-right text-muted small"></i>
         </a>
         <a class="m-item py-3 px-3" routerLink="/account/settings">
@@ -124,7 +127,10 @@ import { InrPipe } from '../../shared';
             <div class="d-inline-flex align-items-center justify-content-center rounded-3 bg-light p-2 text-primary me-2" style="width: 36px; height: 36px;">
               <i class="bi bi-shop"></i>
             </div>
-            <span class="flex-grow-1 fw-semibold text-dark">About {{ s.shopName }}</span>
+            <span class="flex-grow-1 min-w-0">
+              <span class="d-block fw-semibold text-dark text-truncate">About {{ s.shopName }}</span>
+              @if (s.mobileNumber) { <small class="text-muted d-block">+91 {{ s.mobileNumber }}</small> }
+            </span>
             <i class="bi bi-chevron-right text-muted small"></i>
           </a>
         }

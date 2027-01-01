@@ -6,6 +6,7 @@ import { ApiService } from '../../core/services/api.service';
 import { CartService } from '../../core/services/cart.service';
 import { AuthService } from '../../core/services/auth.service';
 import { PaymentService } from '../../core/services/payment.service';
+import { CallService } from '../../core/services/call.service';
 import { ToastService } from '../../core/services/toast.service';
 import { errorMessage } from '../../core/interceptors/auth.interceptor';
 import { InrPipe, PageHeaderComponent, SheetComponent, StarsComponent, StateComponent, StatusBadgeComponent } from '../../shared';
@@ -173,9 +174,9 @@ const RETURN_REASONS = ['Damaged / broken item', 'Wrong item received', 'Item mi
               }
               <div class="d-flex gap-2 mt-1">
                 @if (o.sellerId?.mobileNumber) {
-                  <a class="btn btn-light flex-grow-1 rounded-pill border shadow-xs" [href]="'tel:+91' + o.sellerId.mobileNumber">
+                  <button type="button" class="btn btn-light flex-grow-1 rounded-pill border shadow-xs" (click)="call.open(o.sellerId.mobileNumber, o.sellerId.shopName)">
                     <i class="bi bi-telephone-fill me-1 text-success"></i>Call Store
-                  </a>
+                  </button>
                 }
                 <a class="btn btn-light flex-grow-1 rounded-pill border shadow-xs" routerLink="/support" [queryParams]="{ orderId: o.orderId }">
                   <i class="bi bi-question-circle-fill me-1 text-primary"></i>Need Help?
@@ -252,7 +253,7 @@ const RETURN_REASONS = ['Damaged / broken item', 'Wrong item received', 'Item mi
       <textarea class="form-control mb-2" rows="3" [(ngModel)]="ret.description" maxlength="1000" placeholder="Tell the shop what went wrong"></textarea>
       <div class="d-flex gap-2 mb-3">
         @if (o()?.sellerId?.mobileNumber) {
-          <a class="btn btn-sm btn-outline-primary flex-grow-1" [href]="'tel:+91' + o().sellerId.mobileNumber"><i class="bi bi-telephone me-1"></i>Call shop</a>
+          <button type="button" class="btn btn-sm btn-outline-primary flex-grow-1" (click)="call.open(o().sellerId.mobileNumber, o().sellerId.shopName)"><i class="bi bi-telephone me-1"></i>Call shop</button>
           <a class="btn btn-sm btn-outline-success flex-grow-1" [href]="whatsappLink()" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-1"></i>WhatsApp shop</a>
         }
       </div>
@@ -297,6 +298,7 @@ export class OrderDetailComponent implements OnInit {
   private payment = inject(PaymentService);
   private toast = inject(ToastService);
   private destroyRef = inject(DestroyRef);
+  call = inject(CallService);
   id = this.route.snapshot.paramMap.get('id')!;
   flow = FLOW;
   returnReasons = RETURN_REASONS;

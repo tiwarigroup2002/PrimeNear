@@ -63,7 +63,7 @@
         @if (s.shopImage) { <img [src]="s.shopImage" class="shop-thumb" alt="" /> } @else { <span class="shop-thumb shop-thumb-icon"><i class="bi bi-shop"></i></span> }
         <span class="flex-grow-1 text-start">
           <span class="d-block fw-semibold">{{ s.shopName }}</span>
-          <small class="text-muted">{{ s.tahsil || s.tahsilId?.name || 'Verified Store' }}</small>
+          <small class="text-muted">{{ s.tahsil || s.tahsilId?.name || 'Verified Store' }}@if (s.mobileNumber) { · +91 {{ s.mobileNumber }} }</small>
         </span>
         @if (s._id === auth.activeSellerId()) { <i class="bi bi-check-circle-fill text-primary fs-5"></i> }
       </button>

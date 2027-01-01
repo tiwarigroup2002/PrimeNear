@@ -3,6 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
 import { CartService } from '../../core/services/cart.service';
+import { CallService } from '../../core/services/call.service';
 import { ConfirmService } from '../../core/services/confirm.service';
 import { ToastService } from '../../core/services/toast.service';
 import { errorMessage } from '../../core/interceptors/auth.interceptor';
@@ -30,12 +31,14 @@ import { InrPipe, PageHeaderComponent, StateComponent } from '../../shared';
                 <span class="badge rounded-pill bg-white text-primary small fw-bold"><i class="bi bi-patch-check-fill me-1"></i>Verified Store</span>
               </div>
               <div class="small text-white-50 mt-1">{{ s.ownerName }}@if (s.tahsil) { · <i class="bi bi-geo-alt-fill"></i> {{ s.tahsil }} }</div>
+              @if (s.mobileNumber) { <div class="small text-white mt-1 fw-medium"><i class="bi bi-telephone-fill me-1"></i>+91 {{ s.mobileNumber }}</div> }
             </div>
           </div>
         </div>
 
         <div class="card-body p-4">
           <dl class="dl-grid small mb-3">
+            @if (s.mobileNumber) { <dt>Mobile Number</dt><dd class="fw-medium">+91 {{ s.mobileNumber }}</dd> }
             @if (s.shopAddress) { <dt>Address</dt><dd class="fw-medium">{{ s.shopAddress }}</dd> }
             @if (s.deliveryArea?.length) {
               <dt>Delivery Coverage</dt>
@@ -59,9 +62,9 @@ import { InrPipe, PageHeaderComponent, StateComponent } from '../../shared';
 
           <div class="d-flex gap-2">
             @if (s.mobileNumber) {
-              <a class="btn btn-outline-primary flex-grow-1 rounded-pill py-2 shadow-xs" [href]="'tel:+91' + s.mobileNumber">
+              <button type="button" class="btn btn-outline-primary flex-grow-1 rounded-pill py-2 shadow-xs" (click)="call.open(s.mobileNumber, s.shopName)">
                 <i class="bi bi-telephone-fill me-2"></i>Call Store
-              </a>
+              </button>
             }
             @if (s._id !== auth.activeSellerId()) {
               <button class="btn btn-primary flex-grow-1 rounded-pill py-2 shadow-sm" (click)="shopHere()">
@@ -82,6 +85,7 @@ export class ShopComponent implements OnInit {
   private cart = inject(CartService);
   private confirm = inject(ConfirmService);
   private toast = inject(ToastService);
+  call = inject(CallService);
   auth = inject(AuthService);
   id = this.route.snapshot.paramMap.get('id')!;
   s = signal<any>(null);

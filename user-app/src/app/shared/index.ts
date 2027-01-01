@@ -1,5 +1,6 @@
 export * from './components/toast-host.component';
 export * from './components/confirm-host.component';
+export * from './components/call-host.component';
 export * from './components/bottom-sheet.component';
 export * from './components/page-header.component';
 export * from './components/status-badge.component';
