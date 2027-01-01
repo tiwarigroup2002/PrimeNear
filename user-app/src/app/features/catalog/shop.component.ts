@@ -28,9 +28,9 @@ import { InrPipe, PageHeaderComponent, StateComponent } from '../../shared';
             <div class="min-w-0 flex-grow-1">
               <div class="d-flex align-items-center gap-2 flex-wrap">
                 <h1 class="h4 fw-bold mb-0 text-white">{{ s.shopName }}</h1>
-                <span class="badge rounded-pill bg-white text-primary small fw-bold"><i class="bi bi-patch-check-fill me-1"></i>Verified Store</span>
+                <span class="badge rounded-pill small fw-bold" style="background: rgba(255,255,255,0.96); color: #b00c52;"><i class="bi bi-patch-check-fill me-1"></i>Verified Store</span>
               </div>
-              <div class="small text-white-50 mt-1">{{ s.ownerName }}@if (s.tahsil) { · <i class="bi bi-geo-alt-fill"></i> {{ s.tahsil }} }</div>
+              <div class="small text-white mt-1 fw-medium" style="opacity: 0.95;"><i class="bi bi-person-fill me-1"></i>{{ s.ownerName }}@if (s.tahsil) { · <i class="bi bi-geo-alt-fill"></i> {{ s.tahsil }} }</div>
               @if (s.mobileNumber) { <div class="small text-white mt-1 fw-medium"><i class="bi bi-telephone-fill me-1"></i>+91 {{ s.mobileNumber }}</div> }
             </div>
           </div>

@@ -22,8 +22,8 @@ import { InrPipe } from '../../shared';
           }
           <div class="flex-grow-1 min-w-0">
             <h1 class="h5 fw-bold mb-1 text-truncate">{{ auth.user()?.name || 'Hello Shopper!' }}</h1>
-            <div class="small text-white-50"><i class="bi bi-telephone-fill me-1"></i>+91 {{ auth.user()?.mobileNumber }}</div>
-            @if (auth.user()?.email) { <div class="small text-white-50 text-truncate"><i class="bi bi-envelope-fill me-1"></i>{{ auth.user()?.email }}</div> }
+            <div class="small text-white fw-medium" style="opacity: 0.94;"><i class="bi bi-telephone-fill me-1"></i>+91 {{ auth.user()?.mobileNumber }}</div>
+            @if (auth.user()?.email) { <div class="small text-white fw-medium text-truncate" style="opacity: 0.92;"><i class="bi bi-envelope-fill me-1"></i>{{ auth.user()?.email }}</div> }
           </div>
           <a routerLink="/account/profile" class="btn btn-sm btn-light rounded-pill px-3 shadow-xs fw-semibold">
             <i class="bi bi-pencil-fill me-1 small"></i>Edit

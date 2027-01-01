@@ -53,7 +53,7 @@
   --bs-body-bg: #0b1120;
   --bs-body-color: #e2e8f0;
   --bs-emphasis-color: #f8fafc;
-  --bs-secondary-color: #94a3b8;
+  --bs-secondary-color: #b4c0d3;
   --bs-tertiary-bg: #1a243b;
   --bs-border-color: rgba(148, 163, 184, 0.18);
   --bs-border-color-translucent: rgba(148, 163, 184, 0.14);
@@ -1533,6 +1533,36 @@
   align-items: center;
   gap: 0.75rem;
   margin-bottom: 1.15rem;
+}
+
+.page-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.65rem;
+  margin-bottom: 0.35rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: #334155;
+  background: rgba(148, 163, 184, 0.14);
+  transition: var(--pn-transition);
+}
+
+.page-back-link:hover {
+  color: var(--pn-primary);
+  background: rgba(215, 15, 100, 0.1);
+}
+
+[data-bs-theme='dark'] .page-back-link {
+  color: #e2e8f0;
+  background: rgba(148, 163, 184, 0.16);
+}
+
+[data-bs-theme='dark'] .page-back-link:hover {
+  color: #ffffff;
+  background: rgba(215, 15, 100, 0.28);
 }
 
 .page-title {

@@ -8,7 +8,7 @@ import { RouterLink } from '@angular/router';
     <div class="page-header">
       <div>
         @if (back) {
-          <a [routerLink]="back" class="text-decoration-none small text-muted"><i class="bi bi-arrow-left"></i> {{ backLabel }}</a>
+          <a [routerLink]="back" class="page-back-link"><i class="bi bi-arrow-left"></i> {{ backLabel }}</a>
         }
         <h1 class="page-title">
           @if (icon) { <i class="bi {{ icon }} me-2 text-primary"></i> }{{ title }}

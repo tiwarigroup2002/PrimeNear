@@ -17,7 +17,7 @@ import { catIcon } from '../../shared/cat-icon';
         <div class="d-flex align-items-center gap-3 position-relative" style="z-index:1">
           @if (d.seller.shopImage) { <img [src]="d.seller.shopImage" class="hero-img" alt="" /> } @else { <span class="hero-img"><i class="bi bi-shop"></i></span> }
           <div class="min-w-0 flex-grow-1">
-            <div class="small text-white-50 fw-medium">{{ greeting() }}{{ auth.user()?.name ? ', ' + firstName() : '' }} 👋</div>
+            <div class="small text-white fw-medium" style="opacity: 0.92;">{{ greeting() }}{{ auth.user()?.name ? ', ' + firstName() : '' }} 👋</div>
             <h1 class="h4 fw-bolder mb-1 text-truncate text-white" style="letter-spacing: -0.02em;">{{ d.seller.shopName }}</h1>
             <div class="d-flex flex-wrap gap-1">
               <span class="hero-chip"><i class="bi bi-patch-check-fill text-warning"></i> Verified Store</span>
