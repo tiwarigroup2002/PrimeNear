@@ -15,21 +15,12 @@ import { catIcon } from '../../shared/cat-icon';
     @if (data(); as d) {
       <section class="shop-hero mb-3">
         <div class="d-flex align-items-center gap-3 position-relative" style="z-index:1">
-          @if (d.seller.shopImage) { <img [src]="d.seller.shopImage" class="hero-img" alt="" /> } @else { <span class="hero-img"><i class="bi bi-shop"></i></span> }
+          @if (d.seller.shopImage) { <img [src]="d.seller.shopImage" class="hero-img" style="width:50px;height:50px;" alt="" /> } @else { <span class="hero-img" style="width:50px;height:50px;"><i class="bi bi-shop"></i></span> }
           <div class="min-w-0 flex-grow-1">
-            <div class="small text-white fw-medium" style="opacity: 0.92;">{{ greeting() }}{{ auth.user()?.name ? ', ' + firstName() : '' }} 👋</div>
-            <h1 class="h4 fw-bolder mb-1 text-truncate text-white" style="letter-spacing: -0.02em;">{{ d.seller.shopName }}</h1>
-            <div class="d-flex flex-wrap gap-1">
-              <span class="hero-chip"><i class="bi bi-patch-check-fill text-warning"></i> Verified Store</span>
-              @if (d.seller.mobileNumber) { <span class="hero-chip"><i class="bi bi-telephone-fill"></i> +91 {{ d.seller.mobileNumber }}</span> }
-              @if (d.seller.tahsil) { <span class="hero-chip"><i class="bi bi-geo-alt"></i> {{ d.seller.tahsil }}</span> }
-              @if (d.seller.delivery) { <span class="hero-chip"><i class="bi bi-truck"></i> {{ d.seller.freeDeliveryAbove ? 'Free delivery above ₹' + d.seller.freeDeliveryAbove : 'Fast Delivery' }}</span> }
-              @else { <span class="hero-chip"><i class="bi bi-shop-window"></i> Store pickup</span> }
-              @if (d.seller.cod) { <span class="hero-chip"><i class="bi bi-cash-coin"></i> COD</span> }
-            </div>
+            <h1 class="h5 fw-bolder mb-0 text-white" style="letter-spacing: -0.02em;">{{ d.seller.shopName }}</h1>
           </div>
-          <a [routerLink]="['/shop', d.seller._id]" class="btn btn-sm btn-light rounded-pill flex-shrink-0 fw-bold px-3 shadow-xs">
-            <i class="bi bi-info-circle me-1"></i>Info
+          <a [routerLink]="['/shop', d.seller._id]" class="btn btn-sm rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0 text-white" style="width:38px;height:38px;background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.32);" aria-label="Store info" title="Store info">
+            <i class="bi bi-info-circle fs-5"></i>
           </a>
         </div>
       </section>
